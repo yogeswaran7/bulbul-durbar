@@ -26,7 +26,30 @@ TTS_URL = "https://api.sarvam.ai/text-to-speech"
 STT_URL = "https://api.sarvam.ai/speech-to-text"
 VOICE_AGENTS_URL = "https://api.sarvam.ai/v1/voice-agents"
 
-VALID_EMOTIONS = ("happy", "sad", "angry", "fear", "confused", "whisper")
+VALID_EMOTIONS = (
+    "happy",
+    "sad",
+    "angry",
+    "fear",
+    "confused",
+    "whisper",
+    "anxious",
+    "frustrated",
+    "tired",
+    "neutral",
+)
+BULBUL_EMOTION_MAP = {
+    "happy": "happy",
+    "sad": "sad",
+    "angry": "angry",
+    "fear": "fear",
+    "confused": "confused",
+    "whisper": "whisper",
+    "anxious": "fear",
+    "frustrated": "angry",
+    "tired": "sad",
+    "neutral": "",
+}
 SPEAKER_BY_LANGUAGE = {
     "ta-IN": "gokul_ta_narration",
     "hi-IN": "anushka_hi_narrator",
@@ -57,18 +80,22 @@ class TranslateSpeakRequest(BaseModel):
     language_code: str = "ta-IN"
     emotion: str = "happy"
     speaker: Optional[str] = None
+    source_language_code: str = "auto"
 
 
 class CallRequest(BaseModel):
-    text: str
+    text: Optional[str] = None
+    message: Optional[str] = None
     emotion: str = "happy"
     language_code: str = "ta-IN"
     phone_number: str
 
 
 class CaregiverLogRequest(BaseModel):
-    emotion: str
-    text: str
+    emotion: str = "neutral"
+    text: Optional[str] = None
+    note: Optional[str] = None
+    category: Optional[str] = None
     timestamp: Optional[str] = None
 
 
@@ -84,7 +111,7 @@ def get_api_key() -> str:
 
 
 def normalize_emotion(emotion: str) -> str:
-    """Validate and normalize an emotion tag name."""
+    """Validate and normalize an emotion name."""
     cleaned = (emotion or "").strip().lower()
     if cleaned not in VALID_EMOTIONS:
         raise HTTPException(
@@ -92,6 +119,12 @@ def normalize_emotion(emotion: str) -> str:
             detail=f"Unsupported emotion '{emotion}'. Choose from: {', '.join(VALID_EMOTIONS)}",
         )
     return cleaned
+
+
+def wrap_emotion_tag(text: str, emotion: str) -> str:
+    """Wrap text with the corresponding Bulbul emotion tag when applicable."""
+    tag = BULBUL_EMOTION_MAP.get(emotion, "")
+    return f"<{tag}>{text}</{tag}>" if tag else text
 
 
 def resolve_speaker(language_code: str, speaker: Optional[str]) -> str:
@@ -169,7 +202,7 @@ def speak(payload: SpeakRequest) -> dict[str, str]:
     api_key = get_api_key()
     emotion = normalize_emotion(payload.emotion)
     speaker = resolve_speaker(payload.language_code, payload.speaker)
-    tagged_text = f"<{emotion}>{text}</{emotion}>"
+    tagged_text = wrap_emotion_tag(text, emotion)
     audio_url = synthesize_and_save(api_key, tagged_text, payload.language_code, speaker)
 
     return {
@@ -181,7 +214,7 @@ def speak(payload: SpeakRequest) -> dict[str, str]:
 
 @app.post("/translate-speak")
 def translate_speak(payload: TranslateSpeakRequest) -> dict[str, str]:
-    """Translate English text to target language, wrap with emotion, and synthesize speech."""
+    """Translate text to target language, wrap with emotion, and synthesize speech."""
     text = payload.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text must not be empty")
@@ -195,7 +228,7 @@ def translate_speak(payload: TranslateSpeakRequest) -> dict[str, str]:
         headers={"API-Subscription-Key": api_key},
         json={
             "input": text,
-            "source_language_code": "en-IN",
+            "source_language_code": payload.source_language_code,
             "target_language_code": payload.language_code,
             "speaker_gender": "Male",
             "mode": "formal",
@@ -215,7 +248,7 @@ def translate_speak(payload: TranslateSpeakRequest) -> dict[str, str]:
             detail="Translation response did not contain 'translated_text'",
         )
 
-    tagged_text = f"<{emotion}>{translated_text}</{emotion}>"
+    tagged_text = wrap_emotion_tag(translated_text, emotion)
     audio_url = synthesize_and_save(api_key, tagged_text, payload.language_code, speaker)
 
     return {
@@ -266,7 +299,8 @@ async def transcribe(
 @app.post("/call")
 def call_for_me(payload: CallRequest) -> Any:
     """Place an expressive voice-agent call with tagged message text."""
-    text = payload.text.strip()
+    raw_text = payload.text if payload.text is not None else (payload.message or "")
+    text = raw_text.strip()
     phone_number = payload.phone_number.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text must not be empty")
@@ -275,7 +309,7 @@ def call_for_me(payload: CallRequest) -> Any:
 
     api_key = get_api_key()
     emotion = normalize_emotion(payload.emotion)
-    tagged_text = f"<{emotion}>{text}</{emotion}>"
+    tagged_text = wrap_emotion_tag(text, emotion)
 
     call_resp = requests.post(
         VOICE_AGENTS_URL,
@@ -299,18 +333,21 @@ def call_for_me(payload: CallRequest) -> Any:
 @app.post("/caregiver-log")
 def add_caregiver_log(payload: CaregiverLogRequest) -> dict[str, str]:
     """Append an expression entry to logs/caregiver_log.json."""
-    text = payload.text.strip()
+    raw_text = payload.text if payload.text is not None else (payload.note or "")
+    text = raw_text.strip()
     if not text:
-        raise HTTPException(status_code=400, detail="Text must not be empty")
+        raise HTTPException(status_code=400, detail="Note or text must not be empty")
 
     emotion = normalize_emotion(payload.emotion)
     timestamp = (payload.timestamp or "").strip() or datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    entry = {
+    entry: dict[str, str] = {
         "emotion": emotion,
         "text": text,
         "timestamp": timestamp,
     }
+    if payload.category and payload.category.strip():
+        entry["category"] = payload.category.strip()
 
     with _log_lock:
         os.makedirs(LOGS_DIR, exist_ok=True)
