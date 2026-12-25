@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sollam சொல்லம்</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #0a0f1e;
+      color: #f9fafb;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #f9fafb;
+    }
+
+    .subtitle {
+      margin: 0 0 6px;
+      color: #9ca3af;
+      font-size: 1.05rem;
+    }
+
+    .tagline {
+      margin: 0;
+      color: #6b7280;
+      font-size: 0.875rem;
+      letter-spacing: 0.02em;
+    }
+
+    .card {
+      background-color: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+
+    textarea,
+    select {
+      width: 100%;
+      background-color: #0a0f1e;
+      color: #f9fafb;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea {
+      min-height: 120px;
+      font-size: 18px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    select {
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    textarea:focus,
+    select:focus {
+      border-color: #f97316;
+    }
+
+    .speaker-hint {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+
+    .speak-btn {
+      width: 100%;
+      padding: 16px 32px;
+      font-size: 18px;
+      font-weight: 600;
+      font-family: inherit;
+      color: #f9fafb;
+      background-color: #f97316;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .speak-btn:hover:not(:disabled) {
+      background-color: #ea580c;
+    }
+
+    .speak-btn:disabled {
+      opacity: 0.8;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(249, 250, 251, 0.3);
+      border-top-color: #f9fafb;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .error-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+      font-size: 0.9rem;
+    }
+
+    .result {
+      display: none;
+      margin-top: 24px;
+      padding-top: 22px;
+      border-top: 1px solid #1f2937;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result.visible {
+      display: flex;
+      animation: fadeIn 0.3s ease-out forwards;
+    }
+
+    .emotion-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.95rem;
+      color: #d1d5db;
+    }
+
+    .emotion-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+    }
+
+    .code-box {
+      margin: 0;
+      padding: 14px 16px;
+      background-color: #0a0f1e;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem;
+      color: #e5e7eb;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    audio {
+      width: 100%;
+      margin-top: 4px;
+      border-radius: 12px;
+    }
+
+    footer {
+      text-align: center;
+      color: #6b7280;
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sollam சொல்லம்</h1>
+      <p class="subtitle">Your emotional voice — for those who feel but cannot speak</p>
+      <p class="tagline">Built for ALS · Stroke · Autism · Parkinson's</p>
+    </header>
+
+    <section class="card" aria-label="Type and Speak">
+      <form id="speak-form">
+        <div>
+          <label for="text-input">What do you want to say?</label>
+          <textarea
+            id="text-input"
+            name="text"
+            placeholder="Type what you want to say..."
+            required
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="language-select">Language</label>
+          <select id="language-select" name="language_code">
+            <option value="ta-IN">Tamil (ta-IN)</option>
+            <option value="hi-IN">Hindi (hi-IN)</option>
+            <option value="te-IN">Telugu (te-IN)</option>
+            <option value="kn-IN">Kannada (kn-IN)</option>
+            <option value="ml-IN">Malayalam (ml-IN)</option>
+            <option value="mr-IN">Marathi (mr-IN)</option>
+            <option value="bn-IN">Bengali (bn-IN)</option>
+            <option value="gu-IN">Gujarati (gu-IN)</option>
+            <option value="pa-IN">Punjabi (pa-IN)</option>
+            <option value="od-IN">Odia (od-IN)</option>
+          </select>
+          <div id="speaker-hint" class="speaker-hint"></div>
+        </div>
+
+        <button id="speak-btn" class="speak-btn" type="submit">
+          🎙️ Speak for Me
+        </button>
+      </form>
+
+      <div id="error-box" class="error-box" role="alert"></div>
+
+      <div id="result-box" class="result" aria-live="polite">
+        <div class="emotion-row">
+          <span>Detected emotion:</span>
+          <span id="emotion-badge" class="emotion-badge"></span>
+        </div>
+
+        <div>
+          <label for="tagged-text">Tagged text</label>
+          <pre id="tagged-text" class="code-box"></pre>
+        </div>
+
+        <audio id="audio-player" controls autoplay></audio>
+      </div>
+    </section>
+
+    <footer>
+      Powered by Sarvam AI · Bulbul Beta TTS · Built for accessibility
+    </footer>
+  </div>
+
+  <script>
+    const LANGUAGE_SPEAKERS = {
+      "ta-IN": "gokul_ta_narration",
+      "hi-IN": "kavya_hi_conversational",
+      "te-IN": "kavitha_te_conversation",
+      "kn-IN": "chaitra_kn_conversation",
+      "ml-IN": "shubh_enhi_ads",
+      "mr-IN": "ishita_mr_conversational",
+      "bn-IN": "arnab_bn_conversation",
+      "gu-IN": "bhavik_gu_conversation",
+      "pa-IN": "anand_pa_conversation",
+      "od-IN": "shubh_enhi_ads",
+    };
+
+    const EMOTION_COLORS = {
+      happy: "#22c55e",
+      sad: "#3b82f6",
+      fear: "#ef4444",
+      angry: "#f97316",
+      confused: "#a855f7",
+      whisper: "#6b7280",
+    };
+
+    const form = document.getElementById("speak-form");
+    const textInput = document.getElementById("text-input");
+    const languageSelect = document.getElementById("language-select");
+    const speakerHint = document.getElementById("speaker-hint");
+    const speakBtn = document.getElementById("speak-btn");
+    const errorBox = document.getElementById("error-box");
+    const resultBox = document.getElementById("result-box");
+    const emotionBadge = document.getElementById("emotion-badge");
+    const taggedTextEl = document.getElementById("tagged-text");
+    const audioPlayer = document.getElementById("audio-player");
+
+    function selectedSpeaker() {
+      return LANGUAGE_SPEAKERS[languageSelect.value] || "gokul_ta_narration";
+    }
+
+    function updateSpeakerHint() {
+      speakerHint.textContent = `Voice persona: ${selectedSpeaker()}`;
+    }
+
+    languageSelect.addEventListener("change", updateSpeakerHint);
+    updateSpeakerHint();
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const text = textInput.value.trim();
+      if (!text) return;
+
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+      speakBtn.disabled = true;
+      speakBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Speaking...</span>';
+
+      try {
+        const response = await fetch("/speak", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text,
+            language_code: languageSelect.value,
+            speaker: selectedSpeaker(),
+          }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "Unable to generate speech.");
+        }
+
+        const emotion = (data.emotion || "happy").toLowerCase();
+        emotionBadge.textContent = emotion;
+        emotionBadge.style.backgroundColor = EMOTION_COLORS[emotion] || "#6b7280";
+        taggedTextEl.textContent = data.tagged_text;
+
+        resultBox.classList.remove("visible");
+        void resultBox.offsetWidth;
+        resultBox.classList.add("visible");
+
+        audioPlayer.src = `${data.audio_url}?t=${Date.now()}`;
+        audioPlayer.load();
+        try {
+          await audioPlayer.play();
+        } catch (_) {
+          // Browser autoplay policies may block unmuted playback; controls stay ready.
+        }
+      } catch (err) {
+        errorBox.textContent = err.message || "Something went wrong.";
+        errorBox.style.display = "block";
+      } finally {
+        speakBtn.disabled = false;
+        speakBtn.textContent = "🎙️ Speak for Me";
+      }
+    });
+  </script>
+</body>
+</html>
