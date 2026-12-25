@@ -1,10 +1,13 @@
 import base64
+import json
 import os
-import re
+import threading
+from datetime import datetime
+from typing import Any, Optional
 
 import requests
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -15,15 +18,24 @@ TEMPLATES_DIR = os.path.join(BASE_DIR, "templates")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 AUDIO_DIR = os.path.join(STATIC_DIR, "audio")
 OUTPUT_WAV = os.path.join(AUDIO_DIR, "output.wav")
+LOGS_DIR = os.path.join(BASE_DIR, "logs")
+CAREGIVER_LOG_FILE = os.path.join(LOGS_DIR, "caregiver_log.json")
 
-CHAT_URL = "https://api.sarvam.ai/v1/chat/completions"
+TRANSLATE_URL = "https://api.sarvam.ai/translate"
 TTS_URL = "https://api.sarvam.ai/text-to-speech"
+STT_URL = "https://api.sarvam.ai/speech-to-text"
+VOICE_AGENTS_URL = "https://api.sarvam.ai/v1/voice-agents"
 
 VALID_EMOTIONS = ("happy", "sad", "angry", "fear", "confused", "whisper")
-EMOTION_PATTERN = re.compile(
-    r"\b(" + "|".join(VALID_EMOTIONS) + r")\b",
-    re.IGNORECASE,
-)
+SPEAKER_BY_LANGUAGE = {
+    "ta-IN": "gokul_ta_narration",
+    "hi-IN": "anushka_hi_narrator",
+    "te-IN": "kavitha_te_narration",
+    "kn-IN": "suchitra_kn_narration",
+}
+DEFAULT_SPEAKER = "anushka_hi_narrator"
+
+_log_lock = threading.Lock()
 
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 os.makedirs(AUDIO_DIR, exist_ok=True)
@@ -36,7 +48,28 @@ templates = Jinja2Templates(directory=TEMPLATES_DIR)
 class SpeakRequest(BaseModel):
     text: str
     language_code: str = "ta-IN"
-    speaker: str = "gokul_ta_narration"
+    speaker: Optional[str] = None
+    emotion: str = "happy"
+
+
+class TranslateSpeakRequest(BaseModel):
+    text: str
+    language_code: str = "ta-IN"
+    emotion: str = "happy"
+    speaker: Optional[str] = None
+
+
+class CallRequest(BaseModel):
+    text: str
+    emotion: str = "happy"
+    language_code: str = "ta-IN"
+    phone_number: str
+
+
+class CaregiverLogRequest(BaseModel):
+    emotion: str
+    text: str
+    timestamp: Optional[str] = None
 
 
 def get_api_key() -> str:
@@ -50,48 +83,31 @@ def get_api_key() -> str:
     return api_key
 
 
-def detect_emotion(api_key: str, text: str) -> str:
-    """Infer one emotion word from text using Sarvam 105B."""
-    prompt = (
-        "One word only from: happy sad angry fear confused whisper. "
-        f"What emotion is this: {text}"
-    )
-    response = requests.post(
-        CHAT_URL,
-        headers={"Authorization": f"Bearer {api_key}"},
-        json={
-            "model": "sarvam-105b",
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 5,
-        },
-        timeout=30,
-    )
-    if not response.ok:
+def normalize_emotion(emotion: str) -> str:
+    """Validate and normalize an emotion tag name."""
+    cleaned = (emotion or "").strip().lower()
+    if cleaned not in VALID_EMOTIONS:
         raise HTTPException(
-            status_code=502,
-            detail=f"Emotion detection failed ({response.status_code}): {response.text}",
+            status_code=400,
+            detail=f"Unsupported emotion '{emotion}'. Choose from: {', '.join(VALID_EMOTIONS)}",
         )
-
-    choices = response.json().get("choices") or []
-    raw_content = ""
-    if choices:
-        raw_content = (choices[0].get("message") or {}).get("content") or ""
-
-    emotion = raw_content.strip().lower()
-    if emotion in VALID_EMOTIONS:
-        return emotion
-
-    match = EMOTION_PATTERN.search(emotion)
-    return match.group(1).lower() if match else "happy"
+    return cleaned
 
 
-def synthesize_speech(
+def resolve_speaker(language_code: str, speaker: Optional[str]) -> str:
+    """Return explicit speaker if provided, otherwise pick default for language."""
+    if speaker and speaker.strip():
+        return speaker.strip()
+    return SPEAKER_BY_LANGUAGE.get(language_code, DEFAULT_SPEAKER)
+
+
+def synthesize_and_save(
     api_key: str,
     tagged_text: str,
     language_code: str,
     speaker: str,
-) -> bytes:
-    """Synthesize expressive WAV audio via Sarvam Bulbul TTS."""
+) -> str:
+    """Call Bulbul TTS, save output.wav, and return the public static URL."""
     response = requests.post(
         TTS_URL,
         headers={"API-Subscription-Key": api_key},
@@ -116,7 +132,25 @@ def synthesize_speech(
             status_code=502,
             detail="TTS response did not contain audio data in 'audios'",
         )
-    return base64.b64decode(audios[0])
+
+    audio_bytes = base64.b64decode(audios[0])
+    os.makedirs(AUDIO_DIR, exist_ok=True)
+    with open(OUTPUT_WAV, "wb") as audio_file:
+        audio_file.write(audio_bytes)
+
+    return "/static/audio/output.wav"
+
+
+def read_caregiver_entries() -> list[dict[str, str]]:
+    """Read stored caregiver log entries safely from disk."""
+    if not os.path.exists(CAREGIVER_LOG_FILE):
+        return []
+    try:
+        with open(CAREGIVER_LOG_FILE, "r", encoding="utf-8") as log_file:
+            data = json.load(log_file)
+            return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -127,30 +161,173 @@ def index(request: Request) -> HTMLResponse:
 
 @app.post("/speak")
 def speak(payload: SpeakRequest) -> dict[str, str]:
-    """Detect emotion, tag text, synthesize WAV audio, and return result metadata."""
+    """Wrap text with the chosen emotion tag and synthesize speech via Bulbul."""
     text = payload.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text must not be empty")
 
     api_key = get_api_key()
-    emotion = detect_emotion(api_key, text)
+    emotion = normalize_emotion(payload.emotion)
+    speaker = resolve_speaker(payload.language_code, payload.speaker)
     tagged_text = f"<{emotion}>{text}</{emotion}>"
-    audio_bytes = synthesize_speech(
-        api_key,
-        tagged_text,
-        payload.language_code,
-        payload.speaker,
-    )
-
-    os.makedirs(AUDIO_DIR, exist_ok=True)
-    with open(OUTPUT_WAV, "wb") as audio_file:
-        audio_file.write(audio_bytes)
+    audio_url = synthesize_and_save(api_key, tagged_text, payload.language_code, speaker)
 
     return {
-        "audio_url": "/static/audio/output.wav",
+        "audio_url": audio_url,
         "emotion": emotion,
         "tagged_text": tagged_text,
     }
+
+
+@app.post("/translate-speak")
+def translate_speak(payload: TranslateSpeakRequest) -> dict[str, str]:
+    """Translate English text to target language, wrap with emotion, and synthesize speech."""
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Text must not be empty")
+
+    api_key = get_api_key()
+    emotion = normalize_emotion(payload.emotion)
+    speaker = resolve_speaker(payload.language_code, payload.speaker)
+
+    translate_resp = requests.post(
+        TRANSLATE_URL,
+        headers={"API-Subscription-Key": api_key},
+        json={
+            "input": text,
+            "source_language_code": "en-IN",
+            "target_language_code": payload.language_code,
+            "speaker_gender": "Male",
+            "mode": "formal",
+        },
+        timeout=30,
+    )
+    if not translate_resp.ok:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Translation failed ({translate_resp.status_code}): {translate_resp.text}",
+        )
+
+    translated_text = (translate_resp.json().get("translated_text") or "").strip()
+    if not translated_text:
+        raise HTTPException(
+            status_code=502,
+            detail="Translation response did not contain 'translated_text'",
+        )
+
+    tagged_text = f"<{emotion}>{translated_text}</{emotion}>"
+    audio_url = synthesize_and_save(api_key, tagged_text, payload.language_code, speaker)
+
+    return {
+        "audio_url": audio_url,
+        "emotion": emotion,
+        "translated_text": translated_text,
+        "tagged_text": tagged_text,
+    }
+
+
+@app.post("/transcribe")
+async def transcribe(
+    file: UploadFile = File(...),
+    language_code: str = Form("ta-IN"),
+) -> dict[str, str]:
+    """Forward uploaded audio bytes to Sarvam Saaras speech-to-text."""
+    api_key = get_api_key()
+    audio_bytes = await file.read()
+    if not audio_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded audio file is empty")
+
+    filename = file.filename or "recording.wav"
+    content_type = file.content_type or "audio/wav"
+
+    stt_resp = requests.post(
+        STT_URL,
+        headers={"API-Subscription-Key": api_key},
+        data={"language_code": language_code},
+        files={"file": (filename, audio_bytes, content_type)},
+        timeout=60,
+    )
+    if not stt_resp.ok:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Transcription failed ({stt_resp.status_code}): {stt_resp.text}",
+        )
+
+    transcript = stt_resp.json().get("transcript")
+    if transcript is None:
+        raise HTTPException(
+            status_code=502,
+            detail="Transcription response did not contain 'transcript'",
+        )
+
+    return {"transcript": transcript}
+
+
+@app.post("/call")
+def call_for_me(payload: CallRequest) -> Any:
+    """Place an expressive voice-agent call with tagged message text."""
+    text = payload.text.strip()
+    phone_number = payload.phone_number.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Text must not be empty")
+    if not phone_number:
+        raise HTTPException(status_code=400, detail="Phone number must not be empty")
+
+    api_key = get_api_key()
+    emotion = normalize_emotion(payload.emotion)
+    tagged_text = f"<{emotion}>{text}</{emotion}>"
+
+    call_resp = requests.post(
+        VOICE_AGENTS_URL,
+        headers={"Authorization": f"Bearer {api_key}"},
+        json={
+            "phone_number": phone_number,
+            "message": tagged_text,
+            "language_code": payload.language_code,
+        },
+        timeout=30,
+    )
+    if not call_resp.ok:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Voice agent call failed ({call_resp.status_code}): {call_resp.text}",
+        )
+
+    return call_resp.json()
+
+
+@app.post("/caregiver-log")
+def add_caregiver_log(payload: CaregiverLogRequest) -> dict[str, str]:
+    """Append an expression entry to logs/caregiver_log.json."""
+    text = payload.text.strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Text must not be empty")
+
+    emotion = normalize_emotion(payload.emotion)
+    timestamp = (payload.timestamp or "").strip() or datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    entry = {
+        "emotion": emotion,
+        "text": text,
+        "timestamp": timestamp,
+    }
+
+    with _log_lock:
+        os.makedirs(LOGS_DIR, exist_ok=True)
+        entries = read_caregiver_entries()
+        entries.append(entry)
+        with open(CAREGIVER_LOG_FILE, "w", encoding="utf-8") as log_file:
+            json.dump(entries, log_file, indent=2, ensure_ascii=False)
+
+    return {"status": "logged"}
+
+
+@app.get("/caregiver-log")
+def get_caregiver_log() -> list[dict[str, str]]:
+    """Return the last 20 caregiver log entries."""
+    with _log_lock:
+        entries = read_caregiver_entries()
+    return entries[-20:]
 
 
 if __name__ == "__main__":
