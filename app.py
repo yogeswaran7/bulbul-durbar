@@ -244,7 +244,7 @@ async def speak(request: Request):
         "Bengali": "roopa_bn_conversational",
         "Gujarati": "pooja_gu_conversational",
         "Punjabi": "harpreet_pa_narration",
-        "Odia": "debasish_or_narration",
+        "Odia": "arnab_bn_conversation",
     }
 
     language_code_map = {
@@ -257,7 +257,7 @@ async def speak(request: Request):
         "Bengali": "bn-IN",
         "Gujarati": "gu-IN",
         "Punjabi": "pa-IN",
-        "Odia": "or-IN",
+        "Odia": "od-IN",
     }
 
     speaker = speaker_map.get(language, "ritu_hi_conversation")
