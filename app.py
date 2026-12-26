@@ -42,22 +42,20 @@ VALID_EMOTIONS = (
     "urgent",
     "playful",
 )
-BULBUL_EMOTION_MAP = {
-    "happy": "happy",
-    "sad": "sad",
-    "angry": "angry",
-    "fear": "fear",
-    "confused": "confused",
-    "whisper": "whisper",
-    "anxious": "fear",
-    "frustrated": "angry",
-    "tired": "sad",
-    "neutral": "",
-    "love": "happy",
-    "joy": "happy",
+EMOTION_TAG_MAP = {
+    "happy": "<happy>",
+    "joyful": "<happy>",
+    "warm": "<happy>",
+    "playful": "<happy>",
+    "sad": "<sad>",
+    "vulnerable": "<sad>",
+    "fear": "<fear>",
+    "urgent": "<fear>",
+    "angry": "<angry>",
+    "confused": "<confused>",
+    "whisper": "<whisper>",
     "calm": "",
-    "urgent": "fear",
-    "playful": "happy",
+    "peaceful": "",
 }
 SPEAKER_BY_LANGUAGE = {
     "ta-IN": "gokul_ta_narration",
@@ -123,9 +121,9 @@ def normalize_emotion(emotion: str) -> str:
 
 
 def wrap_emotion_tag(text: str, emotion: str) -> str:
-    """Wrap text with the corresponding Bulbul emotion tag when applicable."""
-    tag = BULBUL_EMOTION_MAP.get(emotion, "")
-    return f"<{tag}>{text}</{tag}>" if tag else text
+    """Prefix text with the corresponding Bulbul emotion tag when mapped."""
+    tag = EMOTION_TAG_MAP.get((emotion or "").strip().lower(), "")
+    return f"{tag}{text}" if tag else text
 
 
 def resolve_speaker(language_code: str, speaker: Optional[str]) -> str:
@@ -201,7 +199,7 @@ def speak(payload: SpeakRequest) -> dict[str, str]:
         raise HTTPException(status_code=400, detail="Text must not be empty")
 
     api_key = get_api_key()
-    emotion = normalize_emotion(payload.emotion)
+    emotion = (payload.emotion or "").strip().lower()
     speaker = resolve_speaker(payload.language_code, payload.speaker)
     tagged_text = wrap_emotion_tag(text, emotion)
     audio_url = synthesize_and_save(api_key, tagged_text, payload.language_code, speaker)
