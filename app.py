@@ -24,7 +24,6 @@ CAREGIVER_LOG_FILE = os.path.join(LOGS_DIR, "caregiver_log.json")
 TRANSLATE_URL = "https://api.sarvam.ai/translate"
 TTS_URL = "https://api.sarvam.ai/text-to-speech"
 STT_URL = "https://api.sarvam.ai/speech-to-text"
-VOICE_AGENTS_URL = "https://apps.sarvam.ai/api/outbounds/v1/orgs/019e90bc-4c7b-7035-abea-5744b69f795b/workspaces/019e90bc-4cbc-7f3b-94bf-2045d790326d/outbounds"
 
 VALID_EMOTIONS = (
     "happy",
@@ -334,29 +333,46 @@ def call_for_me(payload: CallRequest) -> Any:
     samvaad_api_key = get_samvaad_api_key()
     emotion = normalize_emotion(payload.emotion)
     language = (payload.language_code or payload.language or "ta-IN").strip()
-    patient_name = (payload.patient_name or "").strip()
+    patient_name = (payload.patient_name or "").strip() or "someone"
 
-    call_resp = requests.post(
-        VOICE_AGENTS_URL,
-        headers={"X-API-Key": samvaad_api_key},
+    response = requests.post(
+        "https://apps.sarvam.ai/api/outbounds/v1/orgs/019e90bc-4c7b-7035-abea-5744b69f795b/workspaces/019e90bc-4cbc-7f3b-94bf-2045d790326d/outbounds",
+        headers={
+            "Content-Type": "application/json",
+            "X-API-Key": samvaad_api_key,
+        },
         json={
-            "phone_number": phone_number,
-            "agent_variables": {
-                "patient_name": patient_name,
-                "message": text,
-                "emotion": emotion,
-                "language": language,
+            "app_config": {
+                "app_id": "Sollam-Voic-f5e64bd3-4da1",
+                "app_version": 1,
+                "app_type": "agent",
+                "connection_config": {
+                    "connection_id": "7256a630-c5-355f5356-0a8d",
+                    "agent_phone_number": "+918064277317",
+                },
+                "agent_variables": {
+                    "patient_name": patient_name,
+                    "message": text,
+                    "emotion": emotion,
+                    "language": language,
+                },
+                "app_overrides": {
+                    "initial_bot_message": f"I am calling on behalf of {patient_name} who cannot speak. Their message is: {text}",
+                },
+            },
+            "user_config": {
+                "user_phone_number": phone_number,
             },
         },
         timeout=30,
     )
-    if not call_resp.ok:
+    if not response.ok:
         raise HTTPException(
             status_code=502,
-            detail=f"Voice agent call failed ({call_resp.status_code}): {call_resp.text}",
+            detail=f"Voice agent call failed ({response.status_code}): {response.text}",
         )
 
-    return call_resp.json()
+    return response.json()
 
 
 @app.post("/caregiver-log")
