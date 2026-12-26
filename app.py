@@ -37,6 +37,11 @@ VALID_EMOTIONS = (
     "frustrated",
     "tired",
     "neutral",
+    "love",
+    "joy",
+    "calm",
+    "urgent",
+    "playful",
 )
 BULBUL_EMOTION_MAP = {
     "happy": "happy",
@@ -49,6 +54,11 @@ BULBUL_EMOTION_MAP = {
     "frustrated": "angry",
     "tired": "sad",
     "neutral": "",
+    "love": "happy",
+    "joy": "happy",
+    "calm": "",
+    "urgent": "fear",
+    "playful": "happy",
 }
 SPEAKER_BY_LANGUAGE = {
     "ta-IN": "gokul_ta_narration",
