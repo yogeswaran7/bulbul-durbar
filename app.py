@@ -194,82 +194,79 @@ def index(request: Request) -> HTMLResponse:
 
 @app.post("/speak")
 async def speak(request: Request):
-    data = await request.json()
-    text = data.get("text", "").strip()
-    emotion = data.get("emotion", "").strip().lower()
-    language = data.get("language", "Tamil")
-
-    if not text:
-        return JSONResponse({"error": "text is required"}, status_code=400)
-
-    api_key = os.environ.get("SARVAM_API_KEY", "")
-    if not api_key:
-        return JSONResponse({"error": "SARVAM_API_KEY not set"}, status_code=500)
-
-    # Map display emotion names to Bulbul v4 tags
-    emotion_tag_map = {
-        "warm / love": "<happy>",
-        "joyful / proud": "<happy>",
-        "calm / peaceful": "",
-        "urgent / help": "<fear>",
-        "sad / vulnerable": "<sad>",
-        "playful / teasing": "<happy>",
-        "happy": "<happy>",
-        "sad": "<sad>",
-        "fear": "<fear>",
-        "angry": "<angry>",
-        "confused": "<confused>",
-        "whisper": "<whisper>",
-        "calm": "",
-        "peaceful": "",
-    }
-
-    tag = emotion_tag_map.get(emotion, "")
-
-    # The tag goes at the START of the text string — it is NOT spoken, it only changes the voice
-    # Example: "<happy>I need you" — Bulbul reads only "I need you" but sounds happy
-    if tag:
-        tagged_text = tag + text
-    else:
-        tagged_text = text
-
-    # Speaker map for bulbul:v4-flash
-    speaker_map = {
-        "Tamil": "gokul_ta_narration",
-        "Hindi": "ritu_hi_conversation",
-        "Telugu": "kavitha_te_narration",
-        "Kannada": "chaitra_kn_narration",
-        "Malayalam": "anagha_ml_companion",
-        "Marathi": "ritu_mr_narration",
-        "Bengali": "roopa_bn_conversational",
-        "Gujarati": "pooja_gu_conversational",
-        "Punjabi": "harpreet_pa_narration",
-        "Odia": "arnab_bn_conversation",
-    }
-
-    language_code_map = {
-        "Tamil": "ta-IN",
-        "Hindi": "hi-IN",
-        "Telugu": "te-IN",
-        "Kannada": "kn-IN",
-        "Malayalam": "ml-IN",
-        "Marathi": "mr-IN",
-        "Bengali": "bn-IN",
-        "Gujarati": "gu-IN",
-        "Punjabi": "pa-IN",
-        "Odia": "od-IN",
-    }
-
-    speaker = speaker_map.get(language, "ritu_hi_conversation")
-    language_code = language_code_map.get(language, "hi-IN")
-
-    print(f"SENDING TO BULBUL: text={repr(tagged_text)} speaker={speaker} lang={language_code}")
-
     try:
+        data = await request.json()
+        text = data.get("text", "").strip()
+        emotion = data.get("emotion", "").strip().lower()
+        language = data.get("language", "Tamil").strip()
+
+        if not text:
+            return JSONResponse({"error": "text is required"}, status_code=400)
+
+        api_key = os.environ.get("SARVAM_API_KEY", "")
+        if not api_key:
+            return JSONResponse({"error": "SARVAM_API_KEY not set"}, status_code=500)
+
+        emotion_tag_map = {
+            "warm / love": "<happy>",
+            "joyful / proud": "<happy>",
+            "calm / peaceful": "",
+            "urgent / help": "<fear>",
+            "sad / vulnerable": "<sad>",
+            "playful / teasing": "<happy>",
+            "happy": "<happy>",
+            "sad": "<sad>",
+            "fear": "<fear>",
+            "angry": "<angry>",
+            "confused": "<confused>",
+            "whisper": "<whisper>",
+            "calm": "",
+            "peaceful": "",
+        }
+
+        tag = emotion_tag_map.get(emotion, "")
+        tagged_text = tag + text if tag else text
+
+        speaker_map = {
+            "Tamil": "gokul_ta_narration",
+            "Hindi": "ritu_hi_conversation",
+            "Telugu": "kavitha_te_narration",
+            "Kannada": "chaitra_kn_narration",
+            "Malayalam": "anagha_ml_companion",
+            "Marathi": "ritu_mr_narration",
+            "Bengali": "roopa_bn_conversational",
+            "Gujarati": "pooja_gu_conversational",
+            "Punjabi": "harpreet_pa_narration",
+            "Odia": "arnab_bn_conversation",
+        }
+
+        language_code_map = {
+            "Tamil": "ta-IN",
+            "Hindi": "hi-IN",
+            "Telugu": "te-IN",
+            "Kannada": "kn-IN",
+            "Malayalam": "ml-IN",
+            "Marathi": "mr-IN",
+            "Bengali": "bn-IN",
+            "Gujarati": "gu-IN",
+            "Punjabi": "pa-IN",
+            "Odia": "od-IN",
+        }
+
+        speaker = speaker_map.get(language, "ritu_hi_conversation")
+        language_code = language_code_map.get(language, "hi-IN")
+
+        print(f"[SPEAK] text={repr(tagged_text)} lang={language_code} speaker={speaker}")
+
         from sarvamai import SarvamAI
         from sarvamai.play import save
 
         client = SarvamAI(api_subscription_key=api_key, timeout=90)
+
+        filename = f"output_{uuid.uuid4().hex[:8]}.wav"
+        os.makedirs(AUDIO_DIR, exist_ok=True)
+        audio_path = os.path.join(AUDIO_DIR, filename)
+
         response = client.text_to_speech.convert(
             text=tagged_text,
             language_code=language_code,
@@ -277,18 +274,27 @@ async def speak(request: Request):
             speaker=speaker,
         )
 
-        filename = f"output_{uuid.uuid4().hex[:8]}.wav"
-        audio_path = os.path.join(AUDIO_DIR, filename)
-        os.makedirs(os.path.dirname(audio_path), exist_ok=True)
         save(response, audio_path)
-    except Exception as e:
-        return JSONResponse({"error": f"Request failed: {str(e)}"}, status_code=500)
 
-    return JSONResponse({
-        "audio_url": f"/static/audio/{filename}",
-        "emotion": emotion,
-        "tagged_text": tagged_text
-    })
+        if not os.path.exists(audio_path):
+            return JSONResponse({"error": "Audio file was not saved. Check sarvamai SDK version."}, status_code=500)
+
+        file_size = os.path.getsize(audio_path)
+        if file_size == 0:
+            return JSONResponse({"error": "Audio file is empty."}, status_code=500)
+
+        print(f"[SPEAK] saved {audio_path} size={file_size}")
+
+        return JSONResponse({
+            "audio_url": f"/static/audio/{filename}",
+            "emotion": emotion,
+            "tagged_text": tagged_text
+        })
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return JSONResponse({"error": str(e)}, status_code=500)
 
 
 @app.post("/translate-speak")
