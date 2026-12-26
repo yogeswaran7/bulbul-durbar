@@ -24,7 +24,7 @@ CAREGIVER_LOG_FILE = os.path.join(LOGS_DIR, "caregiver_log.json")
 TRANSLATE_URL = "https://api.sarvam.ai/translate"
 TTS_URL = "https://api.sarvam.ai/text-to-speech"
 STT_URL = "https://api.sarvam.ai/speech-to-text"
-VOICE_AGENTS_URL = "https://api.sarvam.ai/v1/voice-agents"
+VOICE_AGENTS_URL = "https://apps.sarvam.ai/api/outbounds/v1/orgs/019e90bc-4c7b-7035-abea-5744b69f795b/workspaces/019e90bc-4cbc-7f3b-94bf-2045d790326d/outbounds"
 
 VALID_EMOTIONS = (
     "happy",
@@ -119,6 +119,17 @@ def get_api_key() -> str:
         raise HTTPException(
             status_code=500,
             detail="SARVAM_API_KEY is not set in .env",
+        )
+    return api_key
+
+
+def get_samvaad_api_key() -> str:
+    """Return the Samvaad API key from environment variables."""
+    api_key = os.getenv("SAMVAAD_API_KEY")
+    if not api_key:
+        raise HTTPException(
+            status_code=500,
+            detail="SAMVAAD_API_KEY is not set in .env",
         )
     return api_key
 
@@ -311,7 +322,7 @@ async def transcribe(
 
 @app.post("/call")
 def call_for_me(payload: CallRequest) -> Any:
-    """Place an expressive voice-agent call with tagged message text."""
+    """Place an expressive Samvaad outbound voice call."""
     raw_text = payload.text if payload.text is not None else (payload.message or "")
     text = raw_text.strip()
     phone_number = payload.phone_number.strip()
@@ -320,18 +331,22 @@ def call_for_me(payload: CallRequest) -> Any:
     if not phone_number:
         raise HTTPException(status_code=400, detail="Phone number must not be empty")
 
-    api_key = get_api_key()
+    samvaad_api_key = get_samvaad_api_key()
     emotion = normalize_emotion(payload.emotion)
-    language_code = payload.language_code or payload.language or "ta-IN"
-    tagged_text = wrap_emotion_tag(text, emotion)
+    language = (payload.language_code or payload.language or "ta-IN").strip()
+    patient_name = (payload.patient_name or "").strip()
 
     call_resp = requests.post(
         VOICE_AGENTS_URL,
-        headers={"Authorization": f"Bearer {api_key}"},
+        headers={"X-API-Key": samvaad_api_key},
         json={
             "phone_number": phone_number,
-            "message": tagged_text,
-            "language_code": language_code,
+            "agent_variables": {
+                "patient_name": patient_name,
+                "message": text,
+                "emotion": emotion,
+                "language": language,
+            },
         },
         timeout=30,
     )
