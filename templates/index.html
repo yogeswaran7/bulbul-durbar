@@ -6,7 +6,7 @@
   <title>Sollam சொல்லம்</title>
   <style>
     :root {
-      --bg: #EDE8E0;
+      --bg: #F5F0EA;
       --card: #FFFFFF;
       --border: #E0D9D0;
       --input-bg: #F5F2EE;
@@ -15,6 +15,7 @@
       --text-secondary: #6B6560;
       --accent: #C44D34;
       --accent-soft: #FDF0ED;
+      --lang-pill-bg: #F5EDE8;
       --pill-active-bg: #1A1714;
       --pill-active-text: #FFFFFF;
     }
@@ -39,17 +40,18 @@
     }
 
     body.hi-contrast {
-      --bg: #0D0D0D;
-      --card: #1A1A1A;
-      --border: #FFFFFF;
-      --input-bg: #0D0D0D;
-      --input-border: #FFFFFF;
-      --text-primary: #FFFFFF;
-      --text-secondary: #E5E5E5;
-      --accent: #FF6B4A;
-      --accent-soft: #3D1A12;
-      --pill-active-bg: #FFFFFF;
-      --pill-active-text: #0D0D0D;
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --input-bg: #0d1117;
+      --input-border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --accent: #C44D34;
+      --accent-soft: rgba(196, 77, 52, 0.18);
+      --lang-pill-bg: #21262d;
+      --pill-active-bg: #C44D34;
+      --pill-active-text: #FFFFFF;
     }
 
     @keyframes fadeInUp {
@@ -187,8 +189,12 @@
     }
 
     body.hi-contrast .contrast-circle-btn {
-      background-color: #FFFFFF;
-      color: #1A1714;
+      background-color: #e6edf3;
+      color: #0d1117;
+    }
+
+    body.hi-contrast .slider {
+      background-color: #30363d;
     }
 
     .app-shell {
@@ -449,19 +455,48 @@
 
     .lang-pill {
       flex-shrink: 0;
-      padding: 8px 16px;
+      min-width: 100px;
+      padding: 10px 16px;
       border-radius: 50px;
-      border: 1px solid var(--input-border);
-      background-color: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background-color: var(--lang-pill-bg);
+      border: none;
       color: var(--text-primary);
-      font-size: 14px;
       white-space: nowrap;
     }
 
     .lang-pill.active {
-      background-color: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      border-color: var(--pill-active-bg);
+      background-color: #C44D34;
+      color: #FFFFFF;
+      border: none;
+    }
+
+    .lang-script {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .lang-wave {
+      display: none;
+    }
+
+    .lang-pill.active .lang-wave {
+      display: inline;
+    }
+
+    .lang-en {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.1;
+      opacity: 0.85;
     }
 
     .persona-pill {
@@ -483,7 +518,7 @@
 
     body.hi-contrast .persona-pill.active {
       background-color: var(--accent-soft);
-      color: #FFFFFF;
+      color: #e6edf3;
     }
 
     .emotion-grid {
@@ -513,7 +548,7 @@
 
     body.hi-contrast .emotion-tile.selected {
       background-color: var(--accent-soft);
-      color: #FFFFFF;
+      color: #e6edf3;
     }
 
     .phrase-pill {
@@ -1024,16 +1059,16 @@
 
   <script>
     const LANGUAGES = [
-      { code: "ta-IN", name: "Tamil", label: "தமிழ் (Tamil)", speaker: "gokul_ta_narration" },
-      { code: "hi-IN", name: "Hindi", label: "हिन्दी (Hindi)", speaker: "anushka_hi_narrator" },
-      { code: "te-IN", name: "Telugu", label: "తెలుగు (Telugu)", speaker: "kavitha_te_narration" },
-      { code: "kn-IN", name: "Kannada", label: "ಕನ್ನಡ (Kannada)", speaker: "suchitra_kn_narration" },
-      { code: "ml-IN", name: "Malayalam", label: "മലയാളം (Malayalam)", speaker: "anushka_hi_narrator" },
-      { code: "mr-IN", name: "Marathi", label: "मराठी (Marathi)", speaker: "anushka_hi_narrator" },
-      { code: "bn-IN", name: "Bengali", label: "বাংলা (Bengali)", speaker: "anushka_hi_narrator" },
-      { code: "gu-IN", name: "Gujarati", label: "ગુજરાતી (Gujarati)", speaker: "anushka_hi_narrator" },
-      { code: "pa-IN", name: "Punjabi", label: "ਪੰਜਾਬੀ (Punjabi)", speaker: "anushka_hi_narrator" },
-      { code: "od-IN", name: "Odia", label: "ଓଡ଼ିଆ (Odia)", speaker: "anushka_hi_narrator" },
+      { code: "ta-IN", name: "Tamil", script: "தமிழ்", speaker: "gokul_ta_narration" },
+      { code: "hi-IN", name: "Hindi", script: "हिन्दी", speaker: "anushka_hi_narrator" },
+      { code: "te-IN", name: "Telugu", script: "తెలుగు", speaker: "kavitha_te_narration" },
+      { code: "kn-IN", name: "Kannada", script: "ಕನ್ನಡ", speaker: "suchitra_kn_narration" },
+      { code: "ml-IN", name: "Malayalam", script: "മലയാളം", speaker: "anushka_hi_narrator" },
+      { code: "mr-IN", name: "Marathi", script: "मराठी", speaker: "anushka_hi_narrator" },
+      { code: "bn-IN", name: "Bengali", script: "বাংলা", speaker: "anushka_hi_narrator" },
+      { code: "gu-IN", name: "Gujarati", script: "ગુજરાતી", speaker: "anushka_hi_narrator" },
+      { code: "pa-IN", name: "Punjabi", script: "ਪੰਜਾਬੀ", speaker: "anushka_hi_narrator" },
+      { code: "od-IN", name: "Odia", script: "ଓଡ଼ିଆ", speaker: "anushka_hi_narrator" },
     ];
 
     const PERSONAS = [
@@ -1044,13 +1079,22 @@
     ];
 
     const EMOTIONS = [
-      { id: "love", label: "🌸 Warm / Love" },
-      { id: "joy", label: "☀️ Joyful / Proud" },
-      { id: "calm", label: "🌊 Calm / Peaceful" },
-      { id: "urgent", label: "🚨 Urgent / Help" },
-      { id: "sad", label: "💧 Sad / Vulnerable" },
-      { id: "playful", label: "😄 Playful / Teasing" },
+      { id: "love", title: "Warm / Love", label: "🌸 Warm / Love" },
+      { id: "joy", title: "Joyful / Proud", label: "☀️ Joyful / Proud" },
+      { id: "calm", title: "Calm / Peaceful", label: "🌊 Calm / Peaceful" },
+      { id: "urgent", title: "Urgent / Help", label: "🚨 Urgent / Help" },
+      { id: "sad", title: "Sad / Vulnerable", label: "💧 Sad / Vulnerable" },
+      { id: "playful", title: "Playful / Teasing", label: "😄 Playful / Teasing" },
     ];
+
+    const EMOTION_SPEAK_MAP = {
+      "Warm / Love": "happy",
+      "Joyful / Proud": "happy",
+      "Calm / Peaceful": "calm",
+      "Urgent / Help": "fear",
+      "Sad / Vulnerable": "sad",
+      "Playful / Teasing": "happy",
+    };
 
     const QUICK_PHRASES = [
       "I need you",
@@ -1141,9 +1185,30 @@
         LANGUAGES.forEach((lang) => {
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "lang-chip" + (lang.code === currentLanguage ? " active" : "");
+          btn.className = "lang-chip lang-pill" + (lang.code === currentLanguage ? " active" : "");
           btn.dataset.lang = lang.code;
-          btn.textContent = lang.label;
+
+          const topLine = document.createElement("span");
+          topLine.className = "lang-script";
+
+          const waveSpan = document.createElement("span");
+          waveSpan.className = "lang-wave";
+          waveSpan.setAttribute("aria-hidden", "true");
+          waveSpan.textContent = "≋";
+
+          const scriptSpan = document.createElement("span");
+          scriptSpan.textContent = lang.script;
+
+          topLine.appendChild(waveSpan);
+          topLine.appendChild(scriptSpan);
+
+          const bottomLine = document.createElement("span");
+          bottomLine.className = "lang-en";
+          bottomLine.textContent = lang.name;
+
+          btn.appendChild(topLine);
+          btn.appendChild(bottomLine);
+
           btn.addEventListener("click", () => {
             currentLanguage = lang.code;
             localStorage.setItem("sollam_language", lang.code);
@@ -1348,6 +1413,9 @@
 
     async function runSpeak(text, audioEl, resultEl, errEl, emotionOverride = null) {
       const langObj = getLanguage(currentLanguage);
+      const emoKey = emotionOverride || currentEmotion;
+      const emoObj = EMOTIONS.find((e) => e.id === emoKey);
+      const mappedEmotion = emoObj ? (EMOTION_SPEAK_MAP[emoObj.title] || "happy") : emoKey;
       errEl.className = "result-banner";
       errEl.textContent = "";
 
@@ -1356,7 +1424,7 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
-          emotion: emotionOverride || currentEmotion,
+          emotion: mappedEmotion,
           language: langObj.code,
           language_code: langObj.code,
           speaker: langObj.speaker,
