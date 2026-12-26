@@ -2,6 +2,7 @@ import base64
 import json
 import os
 import threading
+import uuid
 from datetime import datetime
 from typing import Any, Optional
 
@@ -192,28 +193,115 @@ def index(request: Request) -> HTMLResponse:
 
 
 @app.post("/speak")
-def speak(payload: SpeakRequest) -> dict[str, Any]:
-    """Synthesize speech via Bulbul TTS."""
-    text = payload.text.strip()
+async def speak(request: Request):
+    data = await request.json()
+    text = data.get("text", "").strip()
+    emotion = data.get("emotion", "").strip().lower()
+    language = data.get("language", "Tamil")
+
     if not text:
-        raise HTTPException(status_code=400, detail="Text must not be empty")
+        return JSONResponse({"error": "text is required"}, status_code=400)
 
-    api_key = get_api_key()
-    emotion = (payload.emotion or "").strip().lower()
-    speaker = resolve_speaker(payload.language_code, payload.speaker)
-    audio_url = synthesize_and_save(
-        api_key,
-        text,
-        emotion,
-        payload.language_code,
-        speaker,
-    )
+    api_key = os.environ.get("SARVAM_API_KEY", "")
+    if not api_key:
+        return JSONResponse({"error": "SARVAM_API_KEY not set"}, status_code=500)
 
-    return {
-        "audio_url": audio_url,
-        "emotion": emotion or "calm",
-        "text": text,
+    # Map display emotion names to Bulbul v4 tags
+    emotion_tag_map = {
+        "warm / love": "<happy>",
+        "joyful / proud": "<happy>",
+        "calm / peaceful": "",
+        "urgent / help": "<fear>",
+        "sad / vulnerable": "<sad>",
+        "playful / teasing": "<happy>",
+        "happy": "<happy>",
+        "sad": "<sad>",
+        "fear": "<fear>",
+        "angry": "<angry>",
+        "confused": "<confused>",
+        "whisper": "<whisper>",
+        "calm": "",
+        "peaceful": "",
     }
+
+    tag = emotion_tag_map.get(emotion, "")
+
+    # The tag goes at the START of the text string — it is NOT spoken, it only changes the voice
+    # Example: "<happy>I need you" — Bulbul reads only "I need you" but sounds happy
+    if tag:
+        tagged_text = tag + text
+    else:
+        tagged_text = text
+
+    # Speaker map for bulbul:v4-flash
+    speaker_map = {
+        "Tamil": "gokul_ta_narration",
+        "Hindi": "ritu_hi_conversation",
+        "Telugu": "kavitha_te_narration",
+        "Kannada": "chaitra_kn_narration",
+        "Malayalam": "anagha_ml_companion",
+        "Marathi": "ritu_mr_narration",
+        "Bengali": "roopa_bn_conversational",
+        "Gujarati": "pooja_gu_conversational",
+        "Punjabi": "harpreet_pa_narration",
+        "Odia": "debasish_or_narration",
+    }
+
+    language_code_map = {
+        "Tamil": "ta-IN",
+        "Hindi": "hi-IN",
+        "Telugu": "te-IN",
+        "Kannada": "kn-IN",
+        "Malayalam": "ml-IN",
+        "Marathi": "mr-IN",
+        "Bengali": "bn-IN",
+        "Gujarati": "gu-IN",
+        "Punjabi": "pa-IN",
+        "Odia": "or-IN",
+    }
+
+    speaker = speaker_map.get(language, "ritu_hi_conversation")
+    language_code = language_code_map.get(language, "hi-IN")
+
+    print(f"SENDING TO BULBUL: text={repr(tagged_text)} speaker={speaker} lang={language_code}")
+
+    try:
+        response = requests.post(
+            "https://api.sarvam.ai/text-to-speech",
+            headers={"API-Subscription-Key": api_key},
+            json={
+                "text": tagged_text,
+                "target_language_code": language_code,
+                "speaker": speaker,
+                "model": "bulbul:v4-flash",
+                "enable_preprocessing": True
+            },
+            timeout=60
+        )
+    except Exception as e:
+        return JSONResponse({"error": f"Request failed: {str(e)}"}, status_code=500)
+
+    if response.status_code != 200:
+        return JSONResponse({"error": f"TTS synthesis failed ({response.status_code}): {response.text}"}, status_code=response.status_code)
+
+    result = response.json()
+    audios = result.get("audios", [])
+    if not audios:
+        return JSONResponse({"error": "No audio returned from Bulbul"}, status_code=500)
+
+    audio_b64 = audios[0]
+    audio_bytes = base64.b64decode(audio_b64)
+    filename = f"output_{uuid.uuid4().hex[:8]}.wav"
+    audio_path = os.path.join(AUDIO_DIR, filename)
+    os.makedirs(os.path.dirname(audio_path), exist_ok=True)
+    with open(audio_path, "wb") as f:
+        f.write(audio_bytes)
+
+    return JSONResponse({
+        "audio_url": f"/static/audio/{filename}",
+        "emotion": emotion,
+        "tagged_text": tagged_text
+    })
 
 
 @app.post("/translate-speak")

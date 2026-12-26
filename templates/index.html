@@ -1415,7 +1415,7 @@
       const langObj = getLanguage(currentLanguage);
       const emoKey = emotionOverride || currentEmotion;
       const emoObj = EMOTIONS.find((e) => e.id === emoKey);
-      const mappedEmotion = emoObj ? (EMOTION_SPEAK_MAP[emoObj.title] || "happy") : emoKey;
+      const selectedEmotionLabel = emoObj ? emoObj.title : emoKey;
       errEl.className = "result-banner";
       errEl.textContent = "";
 
@@ -1424,10 +1424,8 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
-          emotion: mappedEmotion,
-          language: langObj.code,
-          language_code: langObj.code,
-          speaker: langObj.speaker,
+          emotion: selectedEmotionLabel,
+          language: langObj.name,
         }),
       });
       const data = await res.json();
