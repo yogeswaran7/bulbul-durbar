@@ -22,7 +22,6 @@ LOGS_DIR = os.path.join(BASE_DIR, "logs")
 CAREGIVER_LOG_FILE = os.path.join(LOGS_DIR, "caregiver_log.json")
 
 TRANSLATE_URL = "https://api.sarvam.ai/translate"
-TTS_URL = "https://api.sarvam.ai/text-to-speech"
 STT_URL = "https://api.sarvam.ai/speech-to-text"
 
 VALID_EMOTIONS = (
@@ -42,27 +41,6 @@ VALID_EMOTIONS = (
     "urgent",
     "playful",
 )
-EMOTION_TAG_MAP = {
-    "happy": "happy",
-    "joyful": "happy",
-    "warm": "happy",
-    "playful": "happy",
-    "love": "happy",
-    "joy": "happy",
-    "sad": "sad",
-    "vulnerable": "sad",
-    "tired": "sad",
-    "fear": "fear",
-    "urgent": "fear",
-    "anxious": "fear",
-    "angry": "angry",
-    "frustrated": "angry",
-    "confused": "confused",
-    "whisper": "whisper",
-    "calm": "",
-    "peaceful": "",
-    "neutral": "",
-}
 SPEAKER_BY_LANGUAGE = {
     "ta-IN": "gokul_ta_narration",
     "hi-IN": "anushka_hi_narrator",
@@ -126,16 +104,6 @@ def normalize_emotion(emotion: str) -> str:
     return cleaned
 
 
-def resolve_emotion_tag(emotion: str) -> str:
-    """Map an emotion label to a Bulbul emotion name, or empty string for no tag."""
-    return EMOTION_TAG_MAP.get((emotion or "").strip().lower(), "")
-
-
-def format_bulbul_input(text: str, emotion_tag: str) -> str:
-    """Prefix text with <emotion_tag> when set, otherwise return plain text."""
-    return f"<{emotion_tag}>{text}" if emotion_tag else text
-
-
 def resolve_speaker(language_code: str, speaker: Optional[str]) -> str:
     """Return explicit speaker if provided, otherwise pick default for language."""
     if speaker and speaker.strip():
@@ -146,24 +114,39 @@ def resolve_speaker(language_code: str, speaker: Optional[str]) -> str:
 def synthesize_and_save(
     api_key: str,
     text: str,
-    emotion_tag: str,
+    emotion: str,
     language_code: str,
     speaker: str,
 ) -> str:
     """Call Bulbul TTS, save output.wav, and return the public static URL."""
-    formatted_text = format_bulbul_input(text, emotion_tag)
+    emotion_map = {
+        "happy": "<happy>",
+        "joyful": "<happy>",
+        "warm": "<happy>",
+        "playful": "<happy>",
+        "sad": "<sad>",
+        "vulnerable": "<sad>",
+        "fear": "<fear>",
+        "urgent": "<fear>",
+        "angry": "<angry>",
+        "confused": "<confused>",
+        "whisper": "<whisper>",
+    }
+
+    tag = emotion_map.get(emotion.lower(), "")
+    tagged_text = f"{tag}{text}" if tag else text
 
     response = requests.post(
-        TTS_URL,
+        "https://api.sarvam.ai/text-to-speech",
         headers={"API-Subscription-Key": api_key},
         json={
-            "inputs": [formatted_text],
+            "text": tagged_text,
             "target_language_code": language_code,
             "speaker": speaker,
             "model": "bulbul:v4-flash",
-            "enable_preprocessing": True,
+            "enable_preprocessing": True
         },
-        timeout=60,
+        timeout=60
     )
     if not response.ok:
         raise HTTPException(
@@ -206,31 +189,27 @@ def index(request: Request) -> HTMLResponse:
 
 @app.post("/speak")
 def speak(payload: SpeakRequest) -> dict[str, Any]:
-    """Synthesize speech via Bulbul using structured emotion_tag."""
+    """Synthesize speech via Bulbul TTS."""
     text = payload.text.strip()
     if not text:
         raise HTTPException(status_code=400, detail="Text must not be empty")
 
     api_key = get_api_key()
     emotion = (payload.emotion or "").strip().lower()
-    emotion_tag = resolve_emotion_tag(emotion)
     speaker = resolve_speaker(payload.language_code, payload.speaker)
     audio_url = synthesize_and_save(
         api_key,
         text,
-        emotion_tag,
+        emotion,
         payload.language_code,
         speaker,
     )
 
-    result: dict[str, Any] = {
+    return {
         "audio_url": audio_url,
-        "emotion": emotion_tag or emotion or "calm",
+        "emotion": emotion or "calm",
         "text": text,
     }
-    if emotion_tag:
-        result["emotion_tag"] = emotion_tag
-    return result
 
 
 @app.post("/translate-speak")
@@ -242,7 +221,6 @@ def translate_speak(payload: TranslateSpeakRequest) -> dict[str, Any]:
 
     api_key = get_api_key()
     emotion = (payload.emotion or "").strip().lower()
-    emotion_tag = resolve_emotion_tag(emotion)
     speaker = resolve_speaker(payload.language_code, payload.speaker)
 
     translate_resp = requests.post(
@@ -273,19 +251,16 @@ def translate_speak(payload: TranslateSpeakRequest) -> dict[str, Any]:
     audio_url = synthesize_and_save(
         api_key,
         translated_text,
-        emotion_tag,
+        emotion,
         payload.language_code,
         speaker,
     )
 
-    result: dict[str, Any] = {
+    return {
         "audio_url": audio_url,
-        "emotion": emotion_tag or emotion or "calm",
+        "emotion": emotion or "calm",
         "translated_text": translated_text,
     }
-    if emotion_tag:
-        result["emotion_tag"] = emotion_tag
-    return result
 
 
 @app.post("/transcribe")
