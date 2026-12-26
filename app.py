@@ -41,13 +41,19 @@ VALID_EMOTIONS = (
     "urgent",
     "playful",
 )
-SPEAKER_BY_LANGUAGE = {
+SPEAKER_MAP = {
     "ta-IN": "gokul_ta_narration",
-    "hi-IN": "anushka_hi_narrator",
+    "hi-IN": "ritu_hi_conversation",
     "te-IN": "kavitha_te_narration",
-    "kn-IN": "suchitra_kn_narration",
+    "kn-IN": "chaitra_kn_narration",
+    "ml-IN": "anagha_ml_companion",
+    "mr-IN": "ritu_mr_narration",
+    "bn-IN": "roopa_bn_conversational",
+    "gu-IN": "pooja_gu_conversational",
+    "pa-IN": "harpreet_pa_narration",
+    "or-IN": "debasish_or_narration",
 }
-DEFAULT_SPEAKER = "anushka_hi_narrator"
+DEFAULT_SPEAKER = "ritu_hi_conversation"
 
 _log_lock = threading.Lock()
 
@@ -104,11 +110,9 @@ def normalize_emotion(emotion: str) -> str:
     return cleaned
 
 
-def resolve_speaker(language_code: str, speaker: Optional[str]) -> str:
-    """Return explicit speaker if provided, otherwise pick default for language."""
-    if speaker and speaker.strip():
-        return speaker.strip()
-    return SPEAKER_BY_LANGUAGE.get(language_code, DEFAULT_SPEAKER)
+def resolve_speaker(language_code: str, speaker: Optional[str] = None) -> str:
+    """Look up the bulbul:v4 speaker for language_code, defaulting to ritu_hi_conversation."""
+    return SPEAKER_MAP.get(language_code, DEFAULT_SPEAKER)
 
 
 def synthesize_and_save(
@@ -143,7 +147,7 @@ def synthesize_and_save(
             "text": tagged_text,
             "target_language_code": language_code,
             "speaker": speaker,
-            "model": "bulbul:v4-flash",
+            "model": "bulbul:v4",
             "enable_preprocessing": True
         },
         timeout=60
