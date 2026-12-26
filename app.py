@@ -147,7 +147,7 @@ def synthesize_and_save(
             "text": tagged_text,
             "target_language_code": language_code,
             "speaker": speaker,
-            "model": "bulbul:v4",
+            "model": "bulbul:v4-flash",
             "enable_preprocessing": True
         },
         timeout=60
