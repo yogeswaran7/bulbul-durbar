@@ -127,8 +127,13 @@ def normalize_emotion(emotion: str) -> str:
 
 
 def resolve_emotion_tag(emotion: str) -> str:
-    """Map an emotion label to a Bulbul emotion_tag value, or empty string to omit."""
+    """Map an emotion label to a Bulbul emotion name, or empty string for no tag."""
     return EMOTION_TAG_MAP.get((emotion or "").strip().lower(), "")
+
+
+def format_bulbul_input(text: str, emotion_tag: str) -> str:
+    """Prefix text with <emotion_tag> when set, otherwise return plain text."""
+    return f"<{emotion_tag}>{text}" if emotion_tag else text
 
 
 def resolve_speaker(language_code: str, speaker: Optional[str]) -> str:
@@ -146,15 +151,13 @@ def synthesize_and_save(
     speaker: str,
 ) -> str:
     """Call Bulbul TTS, save output.wav, and return the public static URL."""
-    input_item: dict[str, str] = {"text": text}
-    if emotion_tag:
-        input_item["emotion_tag"] = emotion_tag
+    formatted_text = format_bulbul_input(text, emotion_tag)
 
     response = requests.post(
         TTS_URL,
         headers={"API-Subscription-Key": api_key},
         json={
-            "inputs": [input_item],
+            "inputs": [formatted_text],
             "target_language_code": language_code,
             "speaker": speaker,
             "model": "bulbul:v4-flash",
