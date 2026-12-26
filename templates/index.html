@@ -3,40 +3,43 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sollam சொல்லம் · Your Emotional Voice</title>
+  <title>Sollam சொல்லம்</title>
   <style>
     :root {
-      --bg: #FAF7F2;
+      --bg: #F5F0EA;
       --card: #FFFFFF;
-      --border: #EAE2D6;
-      --text-primary: #1F1C18;
-      --text-secondary: #5C554C;
+      --border: #E8E0D5;
+      --text-primary: #1A1714;
+      --text-secondary: #6B6560;
       --accent: #C44D34;
       --accent-soft: #FCEEE9;
-      --input-bg: #FAF7F2;
-      --pill-bg: #FFFFFF;
-      --pill-active-bg: #1F1C18;
+      --input-bg: #FAF7F4;
+      --pill-active-bg: #1A1714;
       --pill-active-text: #FFFFFF;
-      --nav-bg: #FFFFFF;
-      --shadow: 0 4px 20px rgba(31, 28, 24, 0.06);
-      --danger: #B3261E;
+      --shadow: 0 2px 14px rgba(26, 23, 20, 0.06);
+      --base-size: 16px;
+      --body-size: 17px;
+      --textarea-size: 18px;
     }
 
-    html.dark {
-      --bg: #1A1210;
-      --card: #2A1F1A;
-      --border: #3D2E27;
-      --text-primary: #F5F0EA;
-      --text-secondary: #B8ACA0;
-      --accent: #C44D34;
-      --accent-soft: rgba(196, 77, 52, 0.2);
-      --input-bg: #1A1210;
-      --pill-bg: #2A1F1A;
-      --pill-active-bg: #F5F0EA;
-      --pill-active-text: #1A1210;
-      --nav-bg: #2A1F1A;
-      --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-      --danger: #B3261E;
+    html.large-text {
+      --base-size: 19px;
+      --body-size: 20px;
+      --textarea-size: 21px;
+    }
+
+    html.high-contrast {
+      --bg: #0D0D0D;
+      --card: #1A1A1A;
+      --border: #FFFFFF;
+      --text-primary: #FFFFFF;
+      --text-secondary: #E5E5E5;
+      --accent: #FF6B4A;
+      --accent-soft: #3B1810;
+      --input-bg: #0D0D0D;
+      --pill-active-bg: #FFFFFF;
+      --pill-active-text: #0D0D0D;
+      --shadow: 0 0 0 1px #FFFFFF;
     }
 
     * {
@@ -50,14 +53,14 @@
       background-color: var(--bg);
       color: var(--text-primary);
       font-family: system-ui, -apple-system, 'Noto Sans Tamil', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Malayalam', 'Noto Sans Kannada', sans-serif;
+      font-size: var(--base-size);
       line-height: 1.5;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    @keyframes fadeIn {
+    @keyframes fadeInUp {
       from {
         opacity: 0;
-        transform: translateY(6px);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
@@ -65,30 +68,18 @@
       }
     }
 
-    @keyframes waveBar {
-      0%, 100% {
-        transform: scaleY(0.35);
-      }
-      50% {
-        transform: scaleY(1);
-      }
-    }
-
-    @keyframes emergencyGlow {
+    @keyframes wave {
       0% {
-        box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.55);
-      }
-      70% {
-        box-shadow: 0 0 0 18px rgba(179, 38, 30, 0);
+        transform: scaleY(0.3);
       }
       100% {
-        box-shadow: 0 0 0 0 rgba(179, 38, 30, 0);
+        transform: scaleY(1.0);
       }
     }
 
-    @keyframes recordPulse {
+    @keyframes sosPulse {
       0% {
-        box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.45);
+        box-shadow: 0 0 0 0 rgba(179, 38, 30, 0.6);
       }
       70% {
         box-shadow: 0 0 0 20px rgba(179, 38, 30, 0);
@@ -98,54 +89,133 @@
       }
     }
 
-    .app-shell {
-      max-width: 540px;
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 60px;
+      background-color: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 560px;
+      height: 100%;
       margin: 0 auto;
-      padding: 20px 16px 104px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-heart {
+      width: 26px;
+      height: 26px;
+      color: #C44D34;
+      flex-shrink: 0;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-main {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .brand-tamil {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-pill-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .header-pill-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: var(--pill-active-bg);
+    }
+
+    .contrast-circle-btn {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .contrast-circle-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: var(--pill-active-bg);
+    }
+
+    .app-main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 16px 104px;
     }
 
     .screen {
       display: none;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
     .screen.active {
       display: flex;
-      animation: fadeIn 0.2s ease;
+      animation: fadeInUp 0.22s ease;
     }
 
-    .screen-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
+    .top-kicker {
       margin: 0;
-      font-family: Georgia, 'Times New Roman', 'Noto Serif Tamil', serif;
-      font-size: 30px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text-primary);
-      line-height: 1.2;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #C44D34;
     }
 
-    .screen-title {
-      margin: 0;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-size: 26px;
-      font-weight: 700;
-      color: var(--text-primary);
-      line-height: 1.25;
+    html.high-contrast .top-kicker {
+      color: var(--accent);
     }
 
     .screen-subtitle {
@@ -154,67 +224,27 @@
       color: var(--text-secondary);
     }
 
-    .icon-btn {
-      min-height: 44px;
-      min-width: 44px;
-      padding: 0 12px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text-primary);
-      font-size: 18px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: var(--shadow);
-      transition: transform 0.15s ease, border-color 0.2s ease;
-    }
-
-    .icon-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .refresh-btn {
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-    }
-
-    .refresh-btn:hover {
-      border-color: var(--accent);
-    }
-
     .card {
       background-color: var(--card);
       border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 20px;
+      border-radius: 20px;
+      padding: 18px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .section-label {
+    .section-heading {
       margin: 0;
       font-size: 13px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--text-secondary);
     }
 
-    .lang-pills {
+    .lang-row {
       display: flex;
       gap: 8px;
       overflow-x: auto;
@@ -223,29 +253,66 @@
       -ms-overflow-style: none;
     }
 
-    .lang-pills::-webkit-scrollbar {
+    .lang-row::-webkit-scrollbar {
       display: none;
     }
 
-    .lang-pill {
+    .lang-chip {
       flex-shrink: 0;
-      min-height: 40px;
+      min-height: 44px;
       padding: 8px 16px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--pill-bg);
+      background-color: var(--card);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
 
-    .lang-pill.active {
-      background: var(--pill-active-bg);
+    .lang-chip.active {
+      background-color: var(--pill-active-bg);
       color: var(--pill-active-text);
       border-color: var(--pill-active-bg);
+    }
+
+    .emotion-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .emotion-tile {
+      min-height: 60px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .emotion-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .emotion-tile.selected {
+      border: 2px solid var(--emo-color);
+      background-color: var(--emo-soft);
     }
 
     .phrases-list {
@@ -258,13 +325,13 @@
       width: 100%;
       min-height: 56px;
       padding: 12px 16px;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 1px solid var(--border);
-      background: var(--input-bg);
+      background-color: var(--input-bg);
       color: var(--text-primary);
       font-family: inherit;
+      font-size: var(--body-size);
       font-weight: 600;
-      font-size: 16px;
       text-align: left;
       display: flex;
       flex-direction: column;
@@ -272,93 +339,62 @@
       justify-content: center;
       gap: 2px;
       cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
     .phrase-btn:hover {
       border-color: var(--accent);
-      background: var(--accent-soft);
+      background-color: var(--accent-soft);
     }
 
-    .phrase-sub {
+    .phrase-en {
       font-size: 13px;
       font-weight: 500;
       color: var(--text-secondary);
     }
 
-    .emotion-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .emotion-tile {
-      min-height: 60px;
-      padding: 10px 12px;
-      border-radius: 16px;
-      border: 1.5px solid var(--border);
-      background: var(--input-bg);
-      color: var(--text-primary);
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .emotion-tile svg {
-      width: 22px;
-      height: 22px;
-      flex-shrink: 0;
-    }
-
-    .emotion-tile.selected {
-      border-color: var(--tile-color);
-      background: var(--tile-soft);
-      box-shadow: 0 0 14px var(--tile-glow);
-    }
-
     textarea,
-    select {
+    input[type="text"],
+    input[type="tel"] {
       width: 100%;
-      min-height: 100px;
       padding: 14px 16px;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background-color: var(--input-bg);
       color: var(--text-primary);
       font-family: inherit;
-      font-size: 18px;
+      font-size: var(--textarea-size);
       line-height: 1.5;
-      resize: vertical;
       outline: none;
     }
 
-    select {
-      min-height: 56px;
-      resize: none;
-      cursor: pointer;
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    input[type="text"],
+    input[type="tel"] {
+      min-height: 52px;
+      font-size: 17px;
     }
 
     textarea:focus,
-    select:focus {
+    input:focus {
       border-color: var(--accent);
     }
 
-    textarea::placeholder {
+    textarea::placeholder,
+    input::placeholder {
       color: var(--text-secondary);
-      opacity: 0.75;
+      opacity: 0.8;
     }
 
-    .primary-btn {
+    .btn-primary {
       width: 100%;
       min-height: 56px;
       padding: 14px 20px;
       border: none;
-      border-radius: 16px;
+      border-radius: 14px;
       background-color: #C44D34;
       color: #FFFFFF;
       font-family: inherit;
@@ -369,29 +405,55 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: filter 0.2s ease, transform 0.15s ease;
     }
 
-    .primary-btn:hover:not(:disabled) {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(0.95);
     }
 
-    .primary-btn:disabled {
+    .btn-primary:disabled {
       opacity: 0.7;
       cursor: wait;
     }
 
-    .result-area {
+    .btn-secondary {
+      width: 100%;
+      min-height: 56px;
+      padding: 14px 20px;
+      border: 1.5px solid #C44D34;
+      border-radius: 14px;
+      background-color: transparent;
+      color: #C44D34;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    html.high-contrast .btn-secondary {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .result-box {
       display: none;
       padding-top: 14px;
       border-top: 1px solid var(--border);
       flex-direction: column;
       gap: 12px;
-      animation: fadeIn 0.25s ease;
+      animation: fadeInUp 0.25s ease;
     }
 
-    .result-area.visible {
+    .result-box.visible {
       display: flex;
     }
 
@@ -399,11 +461,11 @@
       display: inline-flex;
       align-items: center;
       align-self: flex-start;
-      padding: 5px 12px;
+      padding: 5px 14px;
       border-radius: 999px;
+      color: #FFFFFF;
       font-size: 13px;
       font-weight: 700;
-      color: #FFFFFF;
     }
 
     .waveform {
@@ -412,7 +474,6 @@
       justify-content: center;
       gap: 6px;
       height: 30px;
-      padding: 4px 0;
     }
 
     .wave-bar {
@@ -420,73 +481,145 @@
       height: 24px;
       border-radius: 99px;
       background-color: var(--accent);
-      animation: waveBar 0.8s ease-in-out infinite;
+      animation: wave 0.75s ease-in-out infinite alternate;
     }
 
     .wave-bar:nth-child(2) { animation-delay: 0.12s; }
     .wave-bar:nth-child(3) { animation-delay: 0.24s; }
-    .wave-bar:nth-child(4) { animation-delay: 0.36s; }
-    .wave-bar:nth-child(5) { animation-delay: 0.18s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.05s; }
 
     audio {
       width: 100%;
     }
 
-    .translated-text-box {
-      margin: 0;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      font-size: 18px;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-
-    .error-msg {
+    .status-banner {
       display: none;
       padding: 12px 14px;
       border-radius: 14px;
-      background: rgba(179, 38, 30, 0.12);
-      border: 1px solid rgba(179, 38, 30, 0.4);
-      color: #B3261E;
-      font-size: 14px;
+      font-size: 15px;
       font-weight: 600;
+      animation: fadeInUp 0.2s ease;
     }
 
-    html.dark .error-msg {
-      color: #FCA5A5;
+    .status-banner.ok {
+      display: block;
+      background-color: #E8F5E9;
+      border: 1px solid #2B6B68;
+      color: #1B4D4A;
+    }
+
+    .status-banner.err {
+      display: block;
+      background-color: #FDECEA;
+      border: 1px solid #B3261E;
+      color: #B3261E;
+    }
+
+    .phone-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .phone-prefix {
+      min-width: 64px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background-color: var(--input-bg);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 0;
+    }
+
+    .toggle-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background-color: #D5CCC0;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background-color: #FFFFFF;
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background-color: #C44D34;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
     }
 
     .record-stage {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       gap: 14px;
       padding: 18px 0;
     }
 
-    .record-circle-btn {
+    .record-btn {
       width: 88px;
       height: 88px;
-      min-height: 88px;
       border-radius: 50%;
-      border: 3px solid #B3261E;
-      background: var(--input-bg);
-      color: #B3261E;
+      border: 3px solid #C44D34;
+      background-color: var(--card);
+      color: #C44D34;
       font-size: 34px;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
-    .record-circle-btn.recording {
-      background: rgba(179, 38, 30, 0.15);
-      animation: recordPulse 1.6s infinite;
+    .record-btn.recording {
+      border-color: #B3261E;
+      background-color: #FCEEE9;
+      animation: sosPulse 1.6s infinite;
     }
 
     .record-status {
@@ -499,75 +632,95 @@
 
     .transcript-card {
       display: none;
-      flex-direction: column;
-      gap: 12px;
-      animation: fadeIn 0.25s ease;
     }
 
     .transcript-card.visible {
       display: flex;
+      animation: fadeInUp 0.25s ease;
     }
 
     .transcript-text {
       margin: 0;
-      font-size: 18px;
+      font-size: var(--textarea-size);
       color: var(--text-primary);
       word-break: break-word;
     }
 
-    .log-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .log-empty {
-      text-align: center;
-      color: var(--text-secondary);
-      font-size: 16px;
-      padding: 20px 10px;
-      margin: 0;
-    }
-
-    .log-entry-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-entry-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
     }
 
-    .log-timestamp {
-      font-size: 12px;
-      font-weight: 600;
+    .persona-card {
+      min-height: 72px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background-color: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .persona-card strong {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .persona-card span {
+      font-size: 13px;
       color: var(--text-secondary);
     }
 
-    .log-entry-text {
-      margin: 0;
-      font-size: 17px;
-      color: var(--text-primary);
-      word-break: break-word;
+    .persona-card.selected {
+      border: 2px solid #C44D34;
+      background-color: var(--accent-soft);
     }
 
-    .emergency-btn {
+    .size-toggle-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .size-btn {
+      min-height: 56px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .size-btn.active {
+      background-color: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: var(--pill-active-bg);
+    }
+
+    .about-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .emergency-fab {
       position: fixed;
       bottom: 82px;
       right: 18px;
       z-index: 200;
       width: 64px;
       height: 64px;
-      min-height: 64px;
       border-radius: 50%;
       border: none;
       background-color: #B3261E;
@@ -578,23 +731,23 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      animation: emergencyGlow 2s infinite;
+      animation: sosPulse 2s infinite;
     }
 
     .emergency-toast {
       position: fixed;
-      top: 16px;
+      top: 72px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 300;
-      background: #B3261E;
+      background-color: #B3261E;
       color: #FFFFFF;
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: 700;
-      box-shadow: 0 8px 24px rgba(179, 38, 30, 0.4);
-      animation: fadeIn 0.2s ease;
+      box-shadow: 0 8px 20px rgba(179, 38, 30, 0.35);
+      animation: fadeInUp 0.2s ease;
     }
 
     .bottom-nav {
@@ -603,7 +756,7 @@
       left: 0;
       right: 0;
       height: 66px;
-      background-color: var(--nav-bg);
+      background-color: var(--card);
       border-top: 1px solid var(--border);
       z-index: 150;
       display: flex;
@@ -612,13 +765,13 @@
 
     .bottom-nav-inner {
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       height: 100%;
     }
 
-    .nav-tab {
+    .nav-btn {
       border: none;
       background: transparent;
       color: var(--text-secondary);
@@ -632,54 +785,73 @@
       gap: 2px;
       cursor: pointer;
       padding: 4px 0;
-      min-height: 56px;
-      border-radius: 16px;
     }
 
-    .nav-tab .nav-icon {
+    .nav-btn .nav-icon {
       font-size: 20px;
       line-height: 1.1;
     }
 
-    .nav-tab.active {
+    .nav-btn.active {
       color: #C44D34;
     }
   </style>
 </head>
 <body>
-  <main class="app-shell">
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <svg class="brand-heart" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+        <div class="brand-titles">
+          <span class="brand-main">Sollam</span>
+          <span class="brand-tamil">சொல்லம்</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="header-font-btn" type="button" class="header-pill-btn" aria-label="Toggle large text">A+</button>
+        <button id="header-contrast-btn" type="button" class="contrast-circle-btn" aria-label="Toggle high contrast">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
     <!-- SCREEN 1: SPEAK -->
-    <section id="screen-speak" class="screen active" aria-label="Speak Screen">
-      <header class="screen-header">
-        <div>
-          <h1 class="brand-title">Sollam சொல்லம்</h1>
-          <p class="screen-subtitle">Your emotional voice</p>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="icon-btn theme-toggle" aria-label="Toggle light or dark mode">🌙</button>
-        </div>
-      </header>
-
-      <div class="card">
-        <p class="section-label">Language</p>
-        <div id="lang-pills" class="lang-pills"></div>
+    <section id="screen-speak" class="screen active" aria-label="Speak for Me">
+      <div>
+        <p class="top-kicker">SPEAK FOR ME</p>
       </div>
 
       <div class="card">
-        <p class="section-label">Quick Phrases</p>
-        <div id="quick-phrases-list" class="phrases-list"></div>
+        <p class="section-heading">Language</p>
+        <div class="lang-row" data-lang-row></div>
       </div>
 
       <div class="card">
-        <p class="section-label">How are you feeling?</p>
+        <p class="section-heading">Emotion</p>
         <div class="emotion-grid" data-emotion-grid></div>
+      </div>
 
+      <div class="card">
+        <p class="section-heading">Quick Phrases</p>
+        <div class="phrases-list" data-phrases-list="speak"></div>
+      </div>
+
+      <div class="card">
         <textarea id="speak-textarea" placeholder="Type what you want to say..."></textarea>
-        <button id="speak-btn" type="button" class="primary-btn">🔊 Speak for Me</button>
+        <button id="speak-btn" type="button" class="btn-primary">🔊 Speak for Me</button>
+        <button id="translate-speak-btn" type="button" class="btn-secondary">🌐 Translate &amp; Speak</button>
 
-        <div id="speak-error" class="error-msg" role="alert"></div>
+        <div id="speak-error" class="status-banner" role="alert"></div>
 
-        <div id="speak-result" class="result-area" aria-live="polite">
+        <div id="speak-result" class="result-box" aria-live="polite">
           <span id="speak-emotion-badge" class="emotion-badge"></span>
           <div class="waveform" aria-hidden="true">
             <div class="wave-bar"></div>
@@ -688,76 +860,77 @@
             <div class="wave-bar"></div>
             <div class="wave-bar"></div>
           </div>
-          <audio id="speak-audio" controls></audio>
+          <audio id="speak-audio" controls autoplay></audio>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 2: TRANSLATE -->
-    <section id="screen-translate" class="screen" aria-label="Translate Screen">
-      <header class="screen-header">
-        <div>
-          <h1 class="screen-title">Translate &amp; Speak</h1>
-          <p class="screen-subtitle">Speak across Indian languages</p>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="icon-btn theme-toggle" aria-label="Toggle light or dark mode">🌙</button>
-        </div>
-      </header>
+    <!-- SCREEN 2: CALL -->
+    <section id="screen-call" class="screen" aria-label="Call for Me">
+      <div>
+        <p class="top-kicker">CALL FOR ME</p>
+        <p class="screen-subtitle">Sollam will call and speak your message.</p>
+      </div>
 
       <div class="card">
-        <textarea id="translate-textarea" placeholder="Type in English..."></textarea>
-
-        <p class="section-label">Target Language</p>
-        <select id="translate-lang-select" aria-label="Target language"></select>
-
-        <p class="section-label">Emotion</p>
-        <div class="emotion-grid" data-emotion-grid></div>
-
-        <button id="translate-btn" type="button" class="primary-btn">🌐 Translate &amp; Speak</button>
-
-        <div id="translate-error" class="error-msg" role="alert"></div>
-
-        <div id="translate-result" class="result-area" aria-live="polite">
-          <p id="translated-text" class="translated-text-box"></p>
-          <span id="translate-emotion-badge" class="emotion-badge"></span>
-          <div class="waveform" aria-hidden="true">
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-          </div>
-          <audio id="translate-audio" controls></audio>
+        <p class="section-heading">1. WHO SHOULD SOLLAM CALL?</p>
+        <div class="phone-row">
+          <div class="phone-prefix">+91</div>
+          <input id="call-phone" type="tel" placeholder="9XXXXXXXXX" />
         </div>
+        <input id="call-recipient" type="text" placeholder="Recipient Name (e.g., Priya)" />
+        <input id="call-patient" type="text" placeholder="Your Name (On behalf of)" />
+
+        <div class="toggle-row">
+          <span class="toggle-label">Announce call on your behalf</span>
+          <label class="switch">
+            <input id="call-announce" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="section-heading">2. LANGUAGE</p>
+        <div class="lang-row" data-lang-row></div>
+      </div>
+
+      <div class="card">
+        <p class="section-heading">3. EMOTION</p>
+        <div class="emotion-grid" data-emotion-grid></div>
+      </div>
+
+      <div class="card">
+        <p class="section-heading">4. YOUR MESSAGE</p>
+        <textarea id="call-textarea" placeholder="Type what Sollam should say on the call..."></textarea>
+        <div class="phrases-list" data-phrases-list="call"></div>
+
+        <button id="call-btn" type="button" class="btn-primary">📞 Call for Me</button>
+        <div id="call-result" class="status-banner" role="status"></div>
       </div>
     </section>
 
     <!-- SCREEN 3: RECORD (SAARAS) -->
-    <section id="screen-record" class="screen" aria-label="Record Screen">
-      <header class="screen-header">
-        <div>
-          <h1 class="screen-title">Record Your Voice</h1>
-          <p class="screen-subtitle">Speak naturally. Sollam transcribes it.</p>
-        </div>
-        <div class="header-actions">
-          <button type="button" class="icon-btn theme-toggle" aria-label="Toggle light or dark mode">🌙</button>
-        </div>
-      </header>
+    <section id="screen-record" class="screen" aria-label="Record Your Voice">
+      <div>
+        <p class="top-kicker">RECORD YOUR VOICE</p>
+        <p class="screen-subtitle">Speak naturally. Sollam transcribes it.</p>
+      </div>
 
       <div class="card">
         <div class="record-stage">
-          <button id="record-btn" type="button" class="record-circle-btn" aria-label="Record voice">🎤</button>
-          <p id="record-status" class="record-status">Tap to start</p>
+          <button id="record-btn" type="button" class="record-btn" aria-label="Record voice">🎤</button>
+          <p id="record-status" class="record-status">Tap to start recording</p>
         </div>
-        <div id="record-error" class="error-msg" role="alert"></div>
+        <div id="record-error" class="status-banner" role="alert"></div>
       </div>
 
       <div id="transcript-card" class="card transcript-card" aria-live="polite">
-        <p class="section-label">Transcription</p>
+        <p class="section-heading">Transcript</p>
         <p id="transcript-text" class="transcript-text"></p>
-        <button id="speak-transcript-btn" type="button" class="primary-btn">🎙️ Speak This</button>
-        <div id="record-speak-result" class="result-area">
+        <button id="speak-transcript-btn" type="button" class="btn-primary">🔊 Speak This</button>
+
+        <div id="record-speak-result" class="result-box">
           <span id="record-emotion-badge" class="emotion-badge"></span>
           <div class="waveform" aria-hidden="true">
             <div class="wave-bar"></div>
@@ -766,322 +939,243 @@
             <div class="wave-bar"></div>
             <div class="wave-bar"></div>
           </div>
-          <audio id="record-audio" controls></audio>
+          <audio id="record-audio" controls autoplay></audio>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 4: LOG (CAREGIVER) -->
-    <section id="screen-log" class="screen" aria-label="Caregiver Log Screen">
-      <header class="screen-header">
-        <div>
-          <h1 class="screen-title">Caregiver Log</h1>
-          <p class="screen-subtitle">Recent expressions</p>
-        </div>
-        <div class="header-actions">
-          <button id="refresh-log-btn" type="button" class="refresh-btn">Refresh</button>
-          <button type="button" class="icon-btn theme-toggle" aria-label="Toggle light or dark mode">🌙</button>
-        </div>
-      </header>
+    <!-- SCREEN 4: SETUP -->
+    <section id="screen-setup" class="screen" aria-label="Your Preferences">
+      <div>
+        <p class="top-kicker">YOUR PREFERENCES</p>
+        <p class="screen-subtitle">Set once. Used every time.</p>
+      </div>
 
-      <div id="log-container" class="log-list">
-        <div class="card">
-          <p class="log-empty">No entries yet. Speak something first.</p>
+      <div class="card">
+        <p class="section-heading">Voice Persona (choose once)</p>
+        <div id="persona-grid" class="persona-grid">
+          <button type="button" class="persona-card" data-persona="warm_father">
+            <strong>Warm Father</strong>
+            <span>lower pitch, slower pace</span>
+          </button>
+          <button type="button" class="persona-card" data-persona="gentle_mother">
+            <strong>Gentle Mother</strong>
+            <span>soft and calm</span>
+          </button>
+          <button type="button" class="persona-card" data-persona="young_adult">
+            <strong>Young Adult</strong>
+            <span>clear and bright</span>
+          </button>
+          <button type="button" class="persona-card" data-persona="elder">
+            <strong>Elder</strong>
+            <span>slow and deliberate</span>
+          </button>
         </div>
+      </div>
+
+      <div class="card">
+        <p class="section-heading">Default Language</p>
+        <div class="lang-row" data-lang-row></div>
+      </div>
+
+      <div class="card">
+        <p class="section-heading">Your Name</p>
+        <input id="setup-name" type="text" placeholder="What should Sollam say your name is?" />
+      </div>
+
+      <div class="card">
+        <p class="section-heading">Text Size</p>
+        <div class="size-toggle-row">
+          <button id="size-normal-btn" type="button" class="size-btn">Normal</button>
+          <button id="size-large-btn" type="button" class="size-btn">Large</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="toggle-row">
+          <span class="section-heading">High Contrast</span>
+          <label class="switch">
+            <input id="setup-contrast-toggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="section-heading">About Sollam</p>
+        <p class="about-text">
+          Built for 1 crore+ Indians with ALS, stroke, autism and Parkinson's. Sarvam Year-End Hackathon 2026.
+        </p>
       </div>
     </section>
   </main>
 
-  <!-- EMERGENCY SOS BUTTON -->
   <button id="emergency-btn" type="button" class="emergency-btn" aria-label="Emergency help">🆘</button>
   <audio id="emergency-audio" style="display: none;"></audio>
 
-  <!-- BOTTOM NAVIGATION BAR -->
-  <nav class="bottom-nav" aria-label="Primary Navigation">
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
     <div class="bottom-nav-inner">
-      <button type="button" class="nav-tab active" data-screen="speak">
-        <span class="nav-icon" aria-hidden="true">🎙️</span>
+      <button type="button" class="nav-btn active" data-screen="speak">
+        <span class="nav-icon" aria-hidden="true">🔊</span>
         <span>Speak</span>
       </button>
-      <button type="button" class="nav-tab" data-screen="translate">
-        <span class="nav-icon" aria-hidden="true">🌐</span>
-        <span>Translate</span>
+      <button type="button" class="nav-btn" data-screen="call">
+        <span class="nav-icon" aria-hidden="true">📞</span>
+        <span>Call</span>
       </button>
-      <button type="button" class="nav-tab" data-screen="record">
+      <button type="button" class="nav-btn" data-screen="record">
         <span class="nav-icon" aria-hidden="true">🎤</span>
         <span>Record</span>
       </button>
-      <button type="button" class="nav-tab" data-screen="log">
-        <span class="nav-icon" aria-hidden="true">📋</span>
-        <span>Log</span>
+      <button type="button" class="nav-btn" data-screen="setup">
+        <span class="nav-icon" aria-hidden="true">⚙️</span>
+        <span>Setup</span>
       </button>
     </div>
   </nav>
 
   <script>
     const LANGUAGES = [
-      { code: "ta-IN", name: "Tamil", speaker: "gokul_ta_narration" },
-      { code: "hi-IN", name: "Hindi", speaker: "anushka_hi_narrator" },
-      { code: "te-IN", name: "Telugu", speaker: "kavitha_te_narration" },
-      { code: "kn-IN", name: "Kannada", speaker: "suchitra_kn_narration" },
-      { code: "ml-IN", name: "Malayalam", speaker: "anushka_hi_narrator" },
-      { code: "mr-IN", name: "Marathi", speaker: "anushka_hi_narrator" },
-      { code: "bn-IN", name: "Bengali", speaker: "anushka_hi_narrator" },
-      { code: "gu-IN", name: "Gujarati", speaker: "anushka_hi_narrator" },
-      { code: "pa-IN", name: "Punjabi", speaker: "anushka_hi_narrator" },
-      { code: "od-IN", name: "Odia", speaker: "anushka_hi_narrator" },
+      { code: "ta-IN", label: "தமிழ் (Tamil)", speaker: "gokul_ta_narration" },
+      { code: "hi-IN", label: "हिन्दी (Hindi)", speaker: "anushka_hi_narrator" },
+      { code: "te-IN", label: "తెలుగు (Telugu)", speaker: "kavitha_te_narration" },
+      { code: "kn-IN", label: "ಕನ್ನಡ (Kannada)", speaker: "suchitra_kn_narration" },
+      { code: "ml-IN", label: "മലയാളം (Malayalam)", speaker: "anushka_hi_narrator" },
+      { code: "mr-IN", label: "मराठी (Marathi)", speaker: "anushka_hi_narrator" },
+      { code: "bn-IN", label: "বাংলা (Bengali)", speaker: "anushka_hi_narrator" },
+      { code: "gu-IN", label: "ગુજરાતી (Gujarati)", speaker: "anushka_hi_narrator" },
+      { code: "pa-IN", label: "ਪੰਜਾਬੀ (Punjabi)", speaker: "anushka_hi_narrator" },
+      { code: "od-IN", label: "ଓଡ଼ିଆ (Odia)", speaker: "anushka_hi_narrator" },
     ];
 
     const EMOTIONS = [
-      {
-        id: "love",
-        label: "Love/Tender",
-        color: "#C44D34",
-        soft: "rgba(196, 77, 52, 0.14)",
-        glow: "rgba(196, 77, 52, 0.35)",
-        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-9.2-8.7C1 8.9 2.9 4.8 6.8 4.4c2.2-.2 4.1 1 5.2 2.7 1.1-1.7 3-2.9 5.2-2.7 3.9.4 5.8 4.5 4 7.9C19 16.4 12 21 12 21z"/><path d="M9.5 11.5v3M12 10v5M14.5 11.5v3"/></svg>',
-      },
-      {
-        id: "joy",
-        label: "Joy/Proud",
-        color: "#C68616",
-        soft: "rgba(198, 134, 22, 0.14)",
-        glow: "rgba(198, 134, 22, 0.35)",
-        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>',
-      },
-      {
-        id: "calm",
-        label: "Calm",
-        color: "#2B6B68",
-        soft: "rgba(43, 107, 104, 0.14)",
-        glow: "rgba(43, 107, 104, 0.35)",
-        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2.5 5 0"/></svg>',
-      },
-      {
-        id: "urgent",
-        label: "Urgent/Help",
-        color: "#B3261E",
-        soft: "rgba(179, 38, 30, 0.14)",
-        glow: "rgba(179, 38, 30, 0.38)",
-        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-      },
-      {
-        id: "sad",
-        label: "Sad",
-        color: "#4B5B78",
-        soft: "rgba(75, 91, 120, 0.16)",
-        glow: "rgba(75, 91, 120, 0.35)",
-        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.8 6 11a6 6 0 1 1-12 0c0-4.2 6-11 6-11z"/></svg>',
-      },
-      {
-        id: "playful",
-        label: "Playful",
-        color: "#CC6828",
-        soft: "rgba(204, 104, 40, 0.14)",
-        glow: "rgba(204, 104, 40, 0.35)",
-        svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
-      },
+      { id: "love", label: "Warm / Love", color: "#C44D34", soft: "rgba(196, 77, 52, 0.12)" },
+      { id: "joy", label: "Joyful / Proud", color: "#C68616", soft: "rgba(198, 134, 22, 0.12)" },
+      { id: "calm", label: "Calm / Peaceful", color: "#2B6B68", soft: "rgba(43, 107, 104, 0.12)" },
+      { id: "urgent", label: "Urgent / Help", color: "#B3261E", soft: "rgba(179, 38, 30, 0.12)" },
+      { id: "sad", label: "Sad / Vulnerable", color: "#4B5B78", soft: "rgba(75, 91, 120, 0.12)" },
+      { id: "playful", label: "Playful / Teasing", color: "#CC6828", soft: "rgba(204, 104, 40, 0.12)" },
     ];
 
-    const QUICK_PHRASES = [
-      {
-        text: "I need help",
-        emotion: "urgent",
-        translations: {
-          "ta-IN": "எனக்கு உதவி வேண்டும்",
-          "hi-IN": "मुझे मदद चाहिए",
-          "te-IN": "నాకు సహాయం కావాలి",
-          "kn-IN": "ನನಗೆ ಸಹಾಯ ಬೇಕು",
-          "ml-IN": "എനിക്ക് സഹായം വേണം",
-        },
-      },
-      {
-        text: "I am in pain",
-        emotion: "urgent",
-        translations: {
-          "ta-IN": "எனக்கு வலிக்கிறது",
-          "hi-IN": "मुझे दर्द हो रहा है",
-          "te-IN": "నాకు నొప్పిగా ఉంది",
-          "kn-IN": "ನನಗೆ ನೋವಾಗುತ್ತಿದೆ",
-          "ml-IN": "എനിക്ക് വേദനയുണ്ട്",
-        },
-      },
-      {
-        text: "I need water",
-        emotion: "calm",
-        translations: {
-          "ta-IN": "எனக்கு தண்ணீர் வேண்டும்",
-          "hi-IN": "मुझे पानी चाहिए",
-          "te-IN": "నాకు నీళ్లు కావాలి",
-          "kn-IN": "ನನಗೆ ನೀರು ಬೇಕು",
-          "ml-IN": "എനിക്ക് വെള്ളം വേണം",
-        },
-      },
-      {
-        text: "I love you",
-        emotion: "love",
-        translations: {
-          "ta-IN": "நான் உன்னை நேசிக்கிறேன்",
-          "hi-IN": "मैं तुमसे प्यार करता हूँ",
-          "te-IN": "నేను నిన్ను ప్రేమిస్తున్నాను",
-          "kn-IN": "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
-          "ml-IN": "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
-        },
-      },
-      {
-        text: "Call the doctor",
-        emotion: "urgent",
-        translations: {
-          "ta-IN": "மருத்துவரை அழையுங்கள்",
-          "hi-IN": "डॉक्टर को बुलाओ",
-          "te-IN": "డాక్టర్‌ను పిలవండి",
-          "kn-IN": "ವೈದ್ಯರನ್ನು ಕರೆಯಿರಿ",
-          "ml-IN": "ഡോക്ടറെ വിളിക്കൂ",
-        },
-      },
-      {
-        text: "Thank you so much",
-        emotion: "joy",
-        translations: {
-          "ta-IN": "மிக்க நன்றி",
-          "hi-IN": "बहुत-बहुत धन्यवाद",
-          "te-IN": "చాలా ధన్యవాదాలు",
-          "kn-IN": "ತುಂಬಾ ಧನ್ಯವಾದಗಳು",
-          "ml-IN": "വളരെ നന്ദി",
-        },
-      },
-    ];
+    const PHRASES_BY_LANG = {
+      "ta-IN": [
+        { text: "நான் உன்னை நேசிக்கிறேன், கண்ணா", en: "I love you, dear" },
+        { text: "தண்ணீர் வேண்டும்", en: "I need water" },
+        { text: "என் கையைப் பிடித்துக் கொள்", en: "Hold my hand" },
+        { text: "சட்டென உதவி வேண்டும்", en: "I need help urgently" },
+      ],
+      "hi-IN": [
+        { text: "मैं तुमसे प्यार करता हूँ", en: "I love you" },
+        { text: "थोड़ा पानी दे दो", en: "Please give me some water" },
+        { text: "मेरा हाथ पकड़ो", en: "Hold my hand" },
+        { text: "मुझे अभी मदद चाहिए", en: "I need help right now" },
+      ],
+      default: [
+        { text: "I love you", en: "Express warmth and love" },
+        { text: "I need some water", en: "Ask for drinking water" },
+        { text: "Hold my hand", en: "Ask someone to stay close" },
+        { text: "I need help right now", en: "Request immediate assistance" },
+      ],
+    };
 
-    let currentLanguage = "ta-IN";
+    let currentLanguage = localStorage.getItem("sollam_language") || "ta-IN";
     let currentEmotion = "love";
-    let caregiverLogs = [];
+    let currentPersona = localStorage.getItem("sollam_persona") || "warm_father";
+    let userName = localStorage.getItem("sollam_name") || "";
+    let largeText = localStorage.getItem("sollam_large_text") === "1";
+    let highContrast = localStorage.getItem("sollam_high_contrast") === "1";
 
-    function getLanguageObj(code) {
+    function getLanguage(code) {
       return LANGUAGES.find((l) => l.code === code) || LANGUAGES[0];
     }
 
-    function getEmotionObj(id) {
-      return EMOTIONS.find((e) => e.id === id) || { id: id || "love", label: id || "Love/Tender", color: "#C44D34" };
+    function getEmotion(id) {
+      return EMOTIONS.find((e) => e.id === id) || EMOTIONS[0];
     }
 
-    function formatTimeNow() {
-      const d = new Date();
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    // Accessibility toggles (Text Size & High Contrast)
+    const headerFontBtn = document.getElementById("header-font-btn");
+    const headerContrastBtn = document.getElementById("header-contrast-btn");
+    const sizeNormalBtn = document.getElementById("size-normal-btn");
+    const sizeLargeBtn = document.getElementById("size-large-btn");
+    const setupContrastToggle = document.getElementById("setup-contrast-toggle");
+
+    function applyAccessibilityPrefs() {
+      document.documentElement.classList.toggle("large-text", largeText);
+      document.documentElement.classList.toggle("high-contrast", highContrast);
+      headerFontBtn.classList.toggle("active", largeText);
+      sizeNormalBtn.classList.toggle("active", !largeText);
+      sizeLargeBtn.classList.toggle("active", largeText);
+      headerContrastBtn.classList.toggle("active", highContrast);
+      setupContrastToggle.checked = highContrast;
     }
 
-    // Light / Dark Mode Toggle
-    const themeBtns = document.querySelectorAll(".theme-toggle");
-    function syncThemeButtons() {
-      const isDark = document.documentElement.classList.contains("dark");
-      themeBtns.forEach((b) => {
-        b.textContent = isDark ? "☀️" : "🌙";
-      });
+    function setLargeText(enabled) {
+      largeText = enabled;
+      localStorage.setItem("sollam_large_text", enabled ? "1" : "0");
+      applyAccessibilityPrefs();
     }
-    if (localStorage.getItem("sollam_dark") === "1") {
-      document.documentElement.classList.add("dark");
+
+    function setHighContrast(enabled) {
+      highContrast = enabled;
+      localStorage.setItem("sollam_high_contrast", enabled ? "1" : "0");
+      applyAccessibilityPrefs();
     }
-    syncThemeButtons();
 
-    themeBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.documentElement.classList.toggle("dark");
-        localStorage.setItem("sollam_dark", document.documentElement.classList.contains("dark") ? "1" : "0");
-        syncThemeButtons();
-      });
-    });
+    headerFontBtn.addEventListener("click", () => setLargeText(!largeText));
+    sizeNormalBtn.addEventListener("click", () => setLargeText(false));
+    sizeLargeBtn.addEventListener("click", () => setLargeText(true));
+    headerContrastBtn.addEventListener("click", () => setHighContrast(!highContrast));
+    setupContrastToggle.addEventListener("change", () => setHighContrast(setupContrastToggle.checked));
 
-    // Screen Switcher
-    const navTabs = document.querySelectorAll(".nav-tab");
+    // Screen Switching
     const screens = {
       speak: document.getElementById("screen-speak"),
-      translate: document.getElementById("screen-translate"),
+      call: document.getElementById("screen-call"),
       record: document.getElementById("screen-record"),
-      log: document.getElementById("screen-log"),
+      setup: document.getElementById("screen-setup"),
     };
+    const navButtons = document.querySelectorAll(".nav-btn");
 
-    function showScreen(screenKey) {
+    function showScreen(name) {
       Object.entries(screens).forEach(([key, el]) => {
-        el.classList.toggle("active", key === screenKey);
+        el.classList.toggle("active", key === name);
       });
-      navTabs.forEach((tab) => {
-        tab.classList.toggle("active", tab.dataset.screen === screenKey);
+      navButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.screen === name);
       });
     }
 
-    navTabs.forEach((tab) => {
-      tab.addEventListener("click", () => showScreen(tab.dataset.screen));
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => showScreen(btn.dataset.screen));
     });
 
-    // Language Selection (pills + dropdowns synced)
-    const langPillsEl = document.getElementById("lang-pills");
-    const translateLangSelect = document.getElementById("translate-lang-select");
-
-    function renderLanguageControls() {
-      langPillsEl.innerHTML = "";
-      translateLangSelect.innerHTML = "";
-
-      LANGUAGES.forEach((lang) => {
-        const pill = document.createElement("button");
-        pill.type = "button";
-        pill.className = "lang-pill" + (lang.code === currentLanguage ? " active" : "");
-        pill.dataset.lang = lang.code;
-        pill.textContent = lang.name;
-        pill.addEventListener("click", () => setLanguage(lang.code));
-        langPillsEl.appendChild(pill);
-
-        const opt = document.createElement("option");
-        opt.value = lang.code;
-        opt.textContent = `${lang.name} (${lang.code})`;
-        translateLangSelect.appendChild(opt);
+    // Language Chips (synchronized across Speak, Call, and Setup)
+    function renderLanguageChips() {
+      document.querySelectorAll("[data-lang-row]").forEach((row) => {
+        row.innerHTML = "";
+        LANGUAGES.forEach((lang) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "lang-chip" + (lang.code === currentLanguage ? " active" : "");
+          chip.dataset.lang = lang.code;
+          chip.textContent = lang.label;
+          chip.addEventListener("click", () => setLanguage(lang.code));
+          row.appendChild(chip);
+        });
       });
-      translateLangSelect.value = currentLanguage;
     }
 
-    function setLanguage(langCode) {
-      currentLanguage = langCode;
-      document.querySelectorAll(".lang-pill").forEach((p) => {
-        p.classList.toggle("active", p.dataset.lang === langCode);
+    function setLanguage(code) {
+      currentLanguage = code;
+      localStorage.setItem("sollam_language", code);
+      document.querySelectorAll(".lang-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.lang === code);
       });
-      translateLangSelect.value = langCode;
       renderQuickPhrases();
     }
 
-    translateLangSelect.addEventListener("change", () => {
-      setLanguage(translateLangSelect.value);
-    });
-
-    // Quick Phrases
-    const quickPhrasesEl = document.getElementById("quick-phrases-list");
-    const speakTextarea = document.getElementById("speak-textarea");
-
-    function renderQuickPhrases() {
-      quickPhrasesEl.innerHTML = "";
-      QUICK_PHRASES.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "phrase-btn";
-
-        const mainSpan = document.createElement("span");
-        mainSpan.textContent = item.text;
-
-        const subSpan = document.createElement("span");
-        subSpan.className = "phrase-sub";
-        subSpan.textContent = item.translations[currentLanguage] || item.translations["ta-IN"];
-
-        btn.appendChild(mainSpan);
-        btn.appendChild(subSpan);
-
-        btn.addEventListener("click", () => {
-          speakTextarea.value = item.text;
-          selectEmotion(item.emotion);
-          speakTextarea.focus();
-        });
-        quickPhrasesEl.appendChild(btn);
-      });
-    }
-
-    // Emotion Picker (synchronized across Screen 1 and Screen 2)
+    // Emotion Picker (synchronized across Speak and Call)
     function renderEmotionGrids() {
       document.querySelectorAll("[data-emotion-grid]").forEach((grid) => {
         grid.innerHTML = "";
@@ -1090,233 +1184,243 @@
           tile.type = "button";
           tile.className = "emotion-tile" + (emo.id === currentEmotion ? " selected" : "");
           tile.dataset.emotion = emo.id;
-          tile.style.setProperty("--tile-color", emo.color);
-          tile.style.setProperty("--tile-soft", emo.soft);
-          tile.style.setProperty("--tile-glow", emo.glow);
+          tile.style.setProperty("--emo-color", emo.color);
+          tile.style.setProperty("--emo-soft", emo.soft);
 
-          tile.innerHTML = emo.svg;
-          const iconSvg = tile.querySelector("svg");
-          if (iconSvg) iconSvg.style.color = emo.color;
+          const dot = document.createElement("span");
+          dot.className = "emotion-dot";
+          dot.style.backgroundColor = emo.color;
 
-          const labelSpan = document.createElement("span");
-          labelSpan.textContent = emo.label;
-          tile.appendChild(labelSpan);
+          const label = document.createElement("span");
+          label.textContent = emo.label;
 
-          tile.addEventListener("click", () => selectEmotion(emo.id));
+          tile.appendChild(dot);
+          tile.appendChild(label);
+          tile.addEventListener("click", () => setEmotion(emo.id));
           grid.appendChild(tile);
         });
       });
     }
 
-    function selectEmotion(emotionId) {
+    function setEmotion(emotionId) {
       currentEmotion = emotionId;
       document.querySelectorAll(".emotion-tile").forEach((tile) => {
         tile.classList.toggle("selected", tile.dataset.emotion === emotionId);
       });
     }
 
-    // Caregiver Log (in-memory JS array max 20 + server sync)
-    function renderCaregiverLogs() {
-      const container = document.getElementById("log-container");
-      container.innerHTML = "";
-      if (!caregiverLogs.length) {
-        const emptyCard = document.createElement("div");
-        emptyCard.className = "card";
-        const p = document.createElement("p");
-        p.className = "log-empty";
-        p.textContent = "No entries yet. Speak something first.";
-        emptyCard.appendChild(p);
-        container.appendChild(emptyCard);
-        return;
-      }
+    // Quick Phrases (Speak + Call)
+    const speakTextarea = document.getElementById("speak-textarea");
+    const callTextarea = document.getElementById("call-textarea");
 
-      caregiverLogs.forEach((entry) => {
-        const card = document.createElement("div");
-        card.className = "log-entry-card";
+    function renderQuickPhrases() {
+      const phrases = PHRASES_BY_LANG[currentLanguage] || PHRASES_BY_LANG.default;
+      document.querySelectorAll("[data-phrases-list]").forEach((listEl) => {
+        const target = listEl.dataset.phrasesList;
+        listEl.innerHTML = "";
+        phrases.forEach((phrase) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "phrase-btn";
 
-        const top = document.createElement("div");
-        top.className = "log-entry-top";
+          const scriptLine = document.createElement("span");
+          scriptLine.textContent = phrase.text;
 
-        const emo = getEmotionObj(entry.emotion);
-        const badge = document.createElement("span");
-        badge.className = "emotion-badge";
-        badge.style.backgroundColor = emo.color;
-        badge.textContent = emo.label;
+          const enLine = document.createElement("span");
+          enLine.className = "phrase-en";
+          enLine.textContent = phrase.en;
 
-        const time = document.createElement("span");
-        time.className = "log-timestamp";
-        time.textContent = entry.timestamp;
+          btn.appendChild(scriptLine);
+          btn.appendChild(enLine);
 
-        const text = document.createElement("p");
-        text.className = "log-entry-text";
-        text.textContent = entry.text;
-
-        top.appendChild(badge);
-        top.appendChild(time);
-        card.appendChild(top);
-        card.appendChild(text);
-        container.appendChild(card);
+          btn.addEventListener("click", () => {
+            const box = target === "call" ? callTextarea : speakTextarea;
+            box.value = phrase.text;
+            box.focus();
+          });
+          listEl.appendChild(btn);
+        });
       });
     }
 
-    async function addLogEntry(emotionId, text) {
-      const timestamp = formatTimeNow();
-      caregiverLogs.unshift({ emotion: emotionId, text, timestamp });
-      if (caregiverLogs.length > 20) caregiverLogs = caregiverLogs.slice(0, 20);
-      renderCaregiverLogs();
+    // Voice Persona & User Name Preferences
+    const setupNameInput = document.getElementById("setup-name");
+    const callPatientInput = document.getElementById("call-patient");
 
-      try {
-        await fetch("/caregiver-log", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ emotion: emotionId, text, timestamp }),
-        });
-      } catch (_) {
-        // Local memory array already updated.
-      }
+    function applyPersonaSelection() {
+      document.querySelectorAll("#persona-grid .persona-card").forEach((card) => {
+        card.classList.toggle("selected", card.dataset.persona === currentPersona);
+      });
     }
 
-    async function refreshCaregiverLogsFromServer() {
-      try {
-        const res = await fetch("/caregiver-log");
-        if (!res.ok) return;
-        const entries = await res.json();
-        if (Array.isArray(entries)) {
-          caregiverLogs = entries.slice(-20).reverse();
-          renderCaregiverLogs();
-        }
-      } catch (_) {
-        renderCaregiverLogs();
-      }
+    document.querySelectorAll("#persona-grid .persona-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        currentPersona = card.dataset.persona;
+        localStorage.setItem("sollam_persona", currentPersona);
+        applyPersonaSelection();
+      });
+    });
+
+    function syncUserNameInputs(value) {
+      userName = value;
+      localStorage.setItem("sollam_name", value);
+      if (setupNameInput.value !== value) setupNameInput.value = value;
+      if (callPatientInput.value !== value) callPatientInput.value = value;
     }
 
-    document.getElementById("refresh-log-btn").addEventListener("click", refreshCaregiverLogsFromServer);
+    setupNameInput.addEventListener("input", () => syncUserNameInputs(setupNameInput.value));
+    callPatientInput.addEventListener("input", () => syncUserNameInputs(callPatientInput.value));
 
-    // Helpers for playback + errors
+    // Audio Playback & Banner Helpers
     async function playFreshAudio(audioEl, audioUrl) {
       audioEl.src = `${audioUrl}?t=${Date.now()}`;
       audioEl.load();
       try {
         await audioEl.play();
       } catch (_) {
-        // Controls stay visible if browser restricts autoplay.
+        // Controls stay accessible if browser policy requires a tap.
       }
     }
 
-    function showError(el, msg) {
+    function showBanner(el, type, msg) {
+      el.className = `status-banner ${type}`;
       el.textContent = msg;
-      el.style.display = "block";
     }
 
-    function hideError(el) {
+    function clearBanner(el) {
+      el.className = "status-banner";
       el.textContent = "";
-      el.style.display = "none";
     }
 
-    function setBadge(el, emotionId) {
-      const emo = getEmotionObj(emotionId);
-      el.textContent = emo.label;
-      el.style.backgroundColor = emo.color;
-    }
-
-    // SCREEN 1: Speak for Me
+    // SCREEN 1: Speak & Translate-Speak
     const speakBtn = document.getElementById("speak-btn");
+    const translateSpeakBtn = document.getElementById("translate-speak-btn");
     const speakError = document.getElementById("speak-error");
     const speakResult = document.getElementById("speak-result");
     const speakBadge = document.getElementById("speak-emotion-badge");
     const speakAudio = document.getElementById("speak-audio");
 
-    async function runSpeak(text, emotionOverride = null, targetAudioEl = speakAudio, targetResultEl = speakResult, targetBadgeEl = speakBadge) {
-      const langObj = getLanguageObj(currentLanguage);
-      const emotionId = emotionOverride || currentEmotion;
-
-      const res = await fetch("/speak", {
+    async function callSpeakEndpoint(endpoint, text, emotionOverride = null, audioEl = speakAudio, resultEl = speakResult, badgeEl = speakBadge) {
+      const langObj = getLanguage(currentLanguage);
+      const emoId = emotionOverride || currentEmotion;
+      const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           text,
           language_code: langObj.code,
           speaker: langObj.speaker,
-          emotion: emotionId,
+          emotion: emoId,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || "Speech generation failed");
+      if (!res.ok) throw new Error(data.detail || "Unable to generate voice.");
 
-      setBadge(targetBadgeEl, data.emotion || emotionId);
-      targetResultEl.classList.add("visible");
-      await playFreshAudio(targetAudioEl, data.audio_url);
-      await addLogEntry(data.emotion || emotionId, text);
+      const emoObj = getEmotion(data.emotion || emoId);
+      badgeEl.textContent = emoObj.label;
+      badgeEl.style.backgroundColor = emoObj.color;
+      resultEl.classList.add("visible");
+      await playFreshAudio(audioEl, data.audio_url);
+      return data;
     }
 
     speakBtn.addEventListener("click", async () => {
       const text = speakTextarea.value.trim();
       if (!text) {
-        showError(speakError, "Please enter text to speak.");
+        showBanner(speakError, "err", "Please type something to speak.");
         return;
       }
-      hideError(speakError);
+      clearBanner(speakError);
       speakBtn.disabled = true;
       speakBtn.textContent = "⏳ Speaking...";
 
       try {
-        await runSpeak(text);
+        await callSpeakEndpoint("/speak", text);
       } catch (err) {
-        showError(speakError, err.message || "Unable to speak.");
+        showBanner(speakError, "err", err.message || "Request failed.");
       } finally {
         speakBtn.disabled = false;
         speakBtn.textContent = "🔊 Speak for Me";
       }
     });
 
-    // SCREEN 2: Translate & Speak
-    const translateTextarea = document.getElementById("translate-textarea");
-    const translateBtn = document.getElementById("translate-btn");
-    const translateError = document.getElementById("translate-error");
-    const translateResult = document.getElementById("translate-result");
-    const translatedTextEl = document.getElementById("translated-text");
-    const translateBadge = document.getElementById("translate-emotion-badge");
-    const translateAudio = document.getElementById("translate-audio");
-
-    translateBtn.addEventListener("click", async () => {
-      const text = translateTextarea.value.trim();
+    translateSpeakBtn.addEventListener("click", async () => {
+      const text = speakTextarea.value.trim();
       if (!text) {
-        showError(translateError, "Please type text in English to translate.");
+        showBanner(speakError, "err", "Please type text to translate and speak.");
         return;
       }
-      hideError(translateError);
-      translateBtn.disabled = true;
-      translateBtn.textContent = "⏳ Translating...";
+      clearBanner(speakError);
+      translateSpeakBtn.disabled = true;
+      translateSpeakBtn.textContent = "⏳ Translating...";
 
       try {
-        const langObj = getLanguageObj(currentLanguage);
-        const res = await fetch("/translate-speak", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text,
-            language_code: langObj.code,
-            speaker: langObj.speaker,
-            emotion: currentEmotion,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Translation failed");
-
-        translatedTextEl.textContent = data.translated_text || "";
-        setBadge(translateBadge, data.emotion || currentEmotion);
-        translateResult.classList.add("visible");
-        await playFreshAudio(translateAudio, data.audio_url);
-        await addLogEntry(data.emotion || currentEmotion, data.translated_text || text);
+        const data = await callSpeakEndpoint("/translate-speak", text);
+        if (data.translated_text) {
+          speakTextarea.value = data.translated_text;
+        }
       } catch (err) {
-        showError(translateError, err.message || "Unable to translate and speak.");
+        showBanner(speakError, "err", err.message || "Translation failed.");
       } finally {
-        translateBtn.disabled = false;
-        translateBtn.textContent = "🌐 Translate & Speak";
+        translateSpeakBtn.disabled = false;
+        translateSpeakBtn.textContent = "🌐 Translate & Speak";
       }
     });
 
-    // SCREEN 3: Record (Saaras)
+    // SCREEN 2: Call for Me
+    const callPhone = document.getElementById("call-phone");
+    const callRecipient = document.getElementById("call-recipient");
+    const callAnnounce = document.getElementById("call-announce");
+    const callBtn = document.getElementById("call-btn");
+    const callResult = document.getElementById("call-result");
+
+    callBtn.addEventListener("click", async () => {
+      const rawDigits = callPhone.value.trim();
+      const rawText = callTextarea.value.trim();
+      const recipientName = callRecipient.value.trim();
+      const patientName = callPatientInput.value.trim();
+
+      if (!rawDigits || !rawText) {
+        showBanner(callResult, "err", "❌ Error: Enter phone number and message.");
+        return;
+      }
+
+      const phoneNumber = rawDigits.startsWith("+") ? rawDigits : `+91${rawDigits}`;
+      let messageToSend = rawText;
+      if (callAnnounce.checked) {
+        const who = patientName || "someone";
+        messageToSend = `Hello, this is a message from ${who} via Sollam. ${rawText}`;
+      }
+
+      clearBanner(callResult);
+      callBtn.disabled = true;
+      callBtn.textContent = "⏳ Calling...";
+
+      try {
+        const res = await fetch("/call", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: messageToSend,
+            emotion: currentEmotion,
+            language: currentLanguage,
+            phone_number: phoneNumber,
+            patient_name: patientName,
+            recipient_name: recipientName,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Call could not be placed.");
+        showBanner(callResult, "ok", "✅ Call placed");
+      } catch (err) {
+        showBanner(callResult, "err", `❌ Error: ${err.message || "Call failed"}`);
+      } finally {
+        callBtn.disabled = false;
+        callBtn.textContent = "📞 Call for Me";
+      }
+    });
+
+    // SCREEN 3: Record Your Voice (Saaras)
     const recordBtn = document.getElementById("record-btn");
     const recordStatus = document.getElementById("record-status");
     const recordError = document.getElementById("record-error");
@@ -1324,7 +1428,7 @@
     const transcriptText = document.getElementById("transcript-text");
     const speakTranscriptBtn = document.getElementById("speak-transcript-btn");
     const recordSpeakResult = document.getElementById("record-speak-result");
-    const recordEmotionBadge = document.getElementById("record-emotion-badge");
+    const recordBadge = document.getElementById("record-emotion-badge");
     const recordAudio = document.getElementById("record-audio");
 
     let mediaRecorder = null;
@@ -1374,7 +1478,7 @@
     }
 
     recordBtn.addEventListener("click", async () => {
-      hideError(recordError);
+      clearBanner(recordError);
 
       if (mediaRecorder && mediaRecorder.state === "recording") {
         mediaRecorder.stop();
@@ -1382,7 +1486,7 @@
       }
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showError(recordError, "Microphone recording is not supported in this browser.");
+        showBanner(recordError, "err", "Microphone recording is not supported in this browser.");
         return;
       }
 
@@ -1413,14 +1517,14 @@
 
             const res = await fetch("/transcribe", { method: "POST", body: formData });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.detail || "Transcription failed");
+            if (!res.ok) throw new Error(data.detail || "Transcription failed.");
 
             transcriptText.textContent = data.transcript || "";
             transcriptCard.classList.add("visible");
-            recordStatus.textContent = "Tap to start";
+            recordStatus.textContent = "Tap to start recording";
           } catch (err) {
-            showError(recordError, err.message || "Could not transcribe audio.");
-            recordStatus.textContent = "Tap to start";
+            showBanner(recordError, "err", err.message || "Could not transcribe audio.");
+            recordStatus.textContent = "Tap to start recording";
           }
         };
 
@@ -1428,29 +1532,29 @@
         recordBtn.classList.add("recording");
         recordStatus.textContent = "Recording... Tap to stop";
       } catch (_) {
-        showError(recordError, "Microphone permission denied.");
-        recordStatus.textContent = "Tap to start";
+        showBanner(recordError, "err", "Microphone permission denied.");
+        recordStatus.textContent = "Tap to start recording";
       }
     });
 
     speakTranscriptBtn.addEventListener("click", async () => {
       const text = transcriptText.textContent.trim();
       if (!text) return;
-      hideError(recordError);
+      clearBanner(recordError);
       speakTranscriptBtn.disabled = true;
       speakTranscriptBtn.textContent = "⏳ Speaking...";
 
       try {
-        await runSpeak(text, currentEmotion, recordAudio, recordSpeakResult, recordEmotionBadge);
+        await callSpeakEndpoint("/speak", text, currentEmotion, recordAudio, recordSpeakResult, recordBadge);
       } catch (err) {
-        showError(recordError, err.message || "Could not speak transcript.");
+        showBanner(recordError, "err", err.message || "Unable to speak transcript.");
       } finally {
         speakTranscriptBtn.disabled = false;
-        speakTranscriptBtn.textContent = "🎙️ Speak This";
+        speakTranscriptBtn.textContent = "🔊 Speak This";
       }
     });
 
-    // Emergency Button
+    // Emergency SOS
     const emergencyBtn = document.getElementById("emergency-btn");
     const emergencyAudio = document.getElementById("emergency-audio");
 
@@ -1459,32 +1563,34 @@
       if (prev) prev.remove();
       const toast = document.createElement("div");
       toast.className = "emergency-toast";
-      toast.textContent = "🆘 Urgent help alert triggered";
+      toast.textContent = "🆘 Urgent help alert activated";
       document.body.appendChild(toast);
       setTimeout(() => toast.remove(), 3500);
     }
 
     emergencyBtn.addEventListener("click", async () => {
-      const emergencyText = "I need immediate help, please come now.";
-      selectEmotion("urgent");
-      speakTextarea.value = emergencyText;
+      const urgentPhrase = (PHRASES_BY_LANG[currentLanguage] || PHRASES_BY_LANG.default)[3].text;
+      setEmotion("urgent");
+      speakTextarea.value = urgentPhrase;
       showEmergencyToast();
       emergencyBtn.disabled = true;
 
       try {
-        await runSpeak(emergencyText, "urgent", emergencyAudio, speakResult, speakBadge);
-      } catch (_) {
-        await addLogEntry("urgent", emergencyText);
+        await callSpeakEndpoint("/speak", urgentPhrase, "urgent", emergencyAudio, speakResult, speakBadge);
+      } catch (err) {
+        showBanner(speakError, "err", err.message || "Emergency audio failed.");
       } finally {
         emergencyBtn.disabled = false;
       }
     });
 
-    // Initial render
-    renderLanguageControls();
-    renderQuickPhrases();
+    // Initialize from localStorage on page load
+    applyAccessibilityPrefs();
+    renderLanguageChips();
     renderEmotionGrids();
-    refreshCaregiverLogsFromServer();
+    renderQuickPhrases();
+    applyPersonaSelection();
+    syncUserNameInputs(userName);
   </script>
 </body>
 </html>

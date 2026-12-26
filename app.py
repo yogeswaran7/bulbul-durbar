@@ -97,8 +97,11 @@ class CallRequest(BaseModel):
     text: Optional[str] = None
     message: Optional[str] = None
     emotion: str = "happy"
-    language_code: str = "ta-IN"
+    language_code: Optional[str] = None
+    language: Optional[str] = None
     phone_number: str
+    patient_name: Optional[str] = None
+    recipient_name: Optional[str] = None
 
 
 class CaregiverLogRequest(BaseModel):
@@ -319,6 +322,7 @@ def call_for_me(payload: CallRequest) -> Any:
 
     api_key = get_api_key()
     emotion = normalize_emotion(payload.emotion)
+    language_code = payload.language_code or payload.language or "ta-IN"
     tagged_text = wrap_emotion_tag(text, emotion)
 
     call_resp = requests.post(
@@ -327,7 +331,7 @@ def call_for_me(payload: CallRequest) -> Any:
         json={
             "phone_number": phone_number,
             "message": tagged_text,
-            "language_code": payload.language_code,
+            "language_code": language_code,
         },
         timeout=30,
     )
