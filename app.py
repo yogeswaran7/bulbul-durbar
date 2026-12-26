@@ -316,7 +316,7 @@ async def call_for_me(request: Request):
     payload = {
         "app_config": {
             "app_id": "Sollam-Voic-f5e64bd3-4da1",
-            "app_version": 1,
+            "app_version": 3,
             "app_type": "agent",
             "connection_config": {
                 "connection_id": "7256a630-c5-355f5356-0a8d",
