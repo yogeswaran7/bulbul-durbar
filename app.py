@@ -8,7 +8,7 @@ from typing import Any, Optional
 import requests
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -92,17 +92,6 @@ class TranslateSpeakRequest(BaseModel):
     source_language_code: str = "auto"
 
 
-class CallRequest(BaseModel):
-    text: Optional[str] = None
-    message: Optional[str] = None
-    emotion: str = "happy"
-    language_code: Optional[str] = None
-    language: Optional[str] = None
-    phone_number: str
-    patient_name: Optional[str] = None
-    recipient_name: Optional[str] = None
-
-
 class CaregiverLogRequest(BaseModel):
     emotion: str = "neutral"
     text: Optional[str] = None
@@ -118,17 +107,6 @@ def get_api_key() -> str:
         raise HTTPException(
             status_code=500,
             detail="SARVAM_API_KEY is not set in .env",
-        )
-    return api_key
-
-
-def get_samvaad_api_key() -> str:
-    """Return the Samvaad API key from environment variables."""
-    api_key = os.getenv("SAMVAAD_API_KEY")
-    if not api_key:
-        raise HTTPException(
-            status_code=500,
-            detail="SAMVAAD_API_KEY is not set in .env",
         )
     return api_key
 
@@ -320,59 +298,59 @@ async def transcribe(
 
 
 @app.post("/call")
-def call_for_me(payload: CallRequest) -> Any:
-    """Place an expressive Samvaad outbound voice call."""
-    raw_text = payload.text if payload.text is not None else (payload.message or "")
-    text = raw_text.strip()
-    phone_number = payload.phone_number.strip()
-    if not text:
-        raise HTTPException(status_code=400, detail="Text must not be empty")
-    if not phone_number:
-        raise HTTPException(status_code=400, detail="Phone number must not be empty")
+async def call_for_me(request: Request):
+    data = await request.json()
+    text = data.get("text", "")
+    emotion = data.get("emotion", "calm")
+    language = data.get("language", "Tamil")
+    phone_number = data.get("phone_number", "")
+    patient_name = data.get("patient_name", "The patient")
 
-    samvaad_api_key = get_samvaad_api_key()
-    emotion = normalize_emotion(payload.emotion)
-    language = (payload.language_code or payload.language or "ta-IN").strip()
-    patient_name = (payload.patient_name or "").strip() or "someone"
+    if not phone_number or not text:
+        return JSONResponse({"error": "phone_number and text are required"}, status_code=400)
+
+    samvaad_key = os.environ.get("SAMVAAD_API_KEY", "")
+    if not samvaad_key:
+        return JSONResponse({"error": "SAMVAAD_API_KEY not set"}, status_code=500)
+
+    payload = {
+        "app_config": {
+            "app_id": "Sollam-Voic-f5e64bd3-4da1",
+            "app_version": 1,
+            "app_type": "agent",
+            "connection_config": {
+                "connection_id": "7256a630-c5-355f5356-0a8d",
+                "agent_phone_number": "+918064277317"
+            },
+            "agent_variables": {
+                "patient_name": patient_name,
+                "message": text,
+                "emotion": emotion,
+                "language": language
+            },
+            "app_overrides": {
+                "initial_bot_message": f"I am calling on behalf of {patient_name} who cannot speak. Their message is: {text}"
+            }
+        },
+        "user_config": {
+            "user_phone_number": phone_number
+        }
+    }
 
     response = requests.post(
         "https://apps.sarvam.ai/api/outbounds/v1/orgs/019e90bc-4c7b-7035-abea-5744b69f795b/workspaces/019e90bc-4cbc-7f3b-94bf-2045d790326d/outbounds",
         headers={
             "Content-Type": "application/json",
-            "X-API-Key": samvaad_api_key,
+            "X-API-Key": samvaad_key
         },
-        json={
-            "app_config": {
-                "app_id": "Sollam-Voic-f5e64bd3-4da1",
-                "app_version": 1,
-                "app_type": "agent",
-                "connection_config": {
-                    "connection_id": "7256a630-c5-355f5356-0a8d",
-                    "agent_phone_number": "+918064277317",
-                },
-                "agent_variables": {
-                    "patient_name": patient_name,
-                    "message": text,
-                    "emotion": emotion,
-                    "language": language,
-                },
-                "app_overrides": {
-                    "initial_bot_message": f"I am calling on behalf of {patient_name} who cannot speak. Their message is: {text}",
-                },
-            },
-            "user_config": {
-                "user_phone_number": phone_number,
-            },
-        },
-        timeout=30,
+        json=payload,
+        timeout=15
     )
-    if not response.ok:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Voice agent call failed ({response.status_code}): {response.text}",
-        )
 
-    return response.json()
+    try:
+        return response.json()
+    except Exception:
+        return JSONResponse({"error": response.text, "status": response.status_code}, status_code=500)
 
 
 @app.post("/caregiver-log")
