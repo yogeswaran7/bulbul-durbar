@@ -4,3 +4,4 @@ requests
 python-dotenv
 jinja2
 python-multipart
+sarvamai==0.1.54a1

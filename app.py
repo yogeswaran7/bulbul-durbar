@@ -266,36 +266,23 @@ async def speak(request: Request):
     print(f"SENDING TO BULBUL: text={repr(tagged_text)} speaker={speaker} lang={language_code}")
 
     try:
-        response = requests.post(
-            "https://api.sarvam.ai/text-to-speech",
-            headers={"API-Subscription-Key": api_key},
-            json={
-                "text": tagged_text,
-                "target_language_code": language_code,
-                "speaker": speaker,
-                "model": "bulbul:v4-flash",
-                "enable_preprocessing": True
-            },
-            timeout=60
+        from sarvamai import SarvamAI
+        from sarvamai.play import save
+
+        client = SarvamAI(api_subscription_key=api_key, timeout=90)
+        response = client.text_to_speech.convert(
+            text=tagged_text,
+            language_code=language_code,
+            model="bulbul:v4-pro",
+            speaker=speaker,
         )
+
+        filename = f"output_{uuid.uuid4().hex[:8]}.wav"
+        audio_path = os.path.join(AUDIO_DIR, filename)
+        os.makedirs(os.path.dirname(audio_path), exist_ok=True)
+        save(response, audio_path)
     except Exception as e:
         return JSONResponse({"error": f"Request failed: {str(e)}"}, status_code=500)
-
-    if response.status_code != 200:
-        return JSONResponse({"error": f"TTS synthesis failed ({response.status_code}): {response.text}"}, status_code=response.status_code)
-
-    result = response.json()
-    audios = result.get("audios", [])
-    if not audios:
-        return JSONResponse({"error": "No audio returned from Bulbul"}, status_code=500)
-
-    audio_b64 = audios[0]
-    audio_bytes = base64.b64decode(audio_b64)
-    filename = f"output_{uuid.uuid4().hex[:8]}.wav"
-    audio_path = os.path.join(AUDIO_DIR, filename)
-    os.makedirs(os.path.dirname(audio_path), exist_ok=True)
-    with open(audio_path, "wb") as f:
-        f.write(audio_bytes)
 
     return JSONResponse({
         "audio_url": f"/static/audio/{filename}",
