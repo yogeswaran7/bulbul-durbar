@@ -111,7 +111,7 @@ def normalize_emotion(emotion: str) -> str:
 
 
 def resolve_speaker(language_code: str, speaker: Optional[str] = None) -> str:
-    """Look up the bulbul:v4 speaker for language_code, defaulting to ritu_hi_conversation."""
+    """Look up the bulbul:v4-flash speaker for language_code, defaulting to ritu_hi_conversation."""
     return SPEAKER_MAP.get(language_code, DEFAULT_SPEAKER)
 
 
