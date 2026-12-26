@@ -1,22 +1,31 @@
-# Bulbul Durbar — Sollam (சொல்லம்)
+# Sollam (சொல்லம்)
+> Emotion-aware AAC voice assistant for Indians who cannot speak.
 
-An emotion-aware voice assistant for Indians who can type but cannot speak with emotion — ALS, stroke, autism, Parkinson's.
+## What it does
+For people with ALS, stroke, autism, or Parkinson's — Sollam lets them type a message, pick an emotion, and have it spoken aloud or called to someone in their own Indian language with real emotional voice.
 
-Type what you feel. Sollam infers the emotion and speaks it in your language with the right emotional voice.
+## Features
+- 🔊 Speak for Me — types text, speaks it with emotion (Bulbul TTS)
+- 📞 Call for Me — calls a phone number and speaks the message via AI voice agent
+- 🎤 Record — transcribes speech via Saaras ASR
+- 🌐 10 Indian languages supported
+- ⚙️ Setup — voice persona, name, language saved locally
 
 ## Sarvam Products Used
-- Bulbul (beta TTS) — speaks with emotion tags
-- Sarvam 105B — infers emotion from typed text
-- Saaras STT — captures partial/dysarthric speech
-- Mayura Translate — translates to user's language
-- Dictate — cleans rough voice input
-- Voice Agents — makes calls in the user's emotional voice
+1. Bulbul TTS (with emotion tags)
+2. Saaras ASR
+3. Sarvam-105B LLM
+4. Sarvam Translate
+5. Voice Agents (Samvaad) — outbound calling
+6. Sarvam Transliteration
 
-## Supported Languages
-Tamil, Hindi, Telugu, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia
+## Stack
+- Backend: FastAPI (Python), hosted on Render
+- Frontend: Single HTML file, no frameworks
 
-## Setup
-1. Clone the repo
-2. Add SARVAM_API_KEY to .env
-3. pip install -r requirements.txt
-4. python app.py
+## Live
+https://bulbul-durbar.onrender.com
+
+## Hackathon
+Sarvam Year-End Hackathon 2026 — Beta Testers Track
+Built by Yogeswaran Vasu
